@@ -33,7 +33,7 @@ const cellSx = {
   color: 'inherit',
   fontSize: 13,
   whiteSpace: 'nowrap',
-  px: '14px',
+  px: { xs: '10px', lg: '14px' },
   py: '16px',
   border: 0,
   borderLeft: '1px solid var(--od-nav-bd)',
@@ -214,8 +214,8 @@ export function OdHeader({ revealOnScroll = false }) {
                 color: 'inherit',
                 textDecoration: 'none',
                 fontFamily: 'var(--font-heading)',
-                fontSize: { xs: 14, sm: 18, md: 21 },
-                letterSpacing: { xs: '0.06em', sm: '0.16em', md: '0.3em' },
+                fontSize: { xs: 14, sm: 18, lg: 21 },
+                letterSpacing: { xs: '0.06em', sm: '0.16em', lg: '0.3em' },
                 textTransform: 'uppercase',
                 whiteSpace: 'nowrap',
               }}
@@ -229,7 +229,7 @@ export function OdHeader({ revealOnScroll = false }) {
                 Buscar
               </Box>
 
-              <Box component="span" sx={{ ...cellSx, display: { xs: 'none', md: 'block' }, cursor: 'default', '&:hover': {} }}>
+              <Box component="span" sx={{ ...cellSx, display: { xs: 'none', lg: 'block' }, cursor: 'default', '&:hover': {} }}>
                 ES <Box component="span" sx={{ opacity: 0.6 }}>· MXN</Box>
               </Box>
 

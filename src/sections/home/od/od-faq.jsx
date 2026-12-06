@@ -65,10 +65,15 @@ export function OdFaq({ mossTall }) {
             Antes de tu primer ejemplar
           </Box>
           <Box sx={{ mt: 'auto', pt: { xs: '40px', md: '80px' } }}>
-            <Box sx={{ display: { xs: 'none', md: 'block' }, maxWidth: 300 }}>
-              <OdScene scene="tocon" fallbackSrc={mossTall} fallbackLabel="Tocón de madera" ratio="1 / 1" sx={{ width: { xs: '100%', md: '200%' }, ml: { md: '-50%' }, mt: { md: '-46%' }, mb: { md: '-6%' }, pointerEvents: 'none' }} />
+            {/* El lienzo de la escena trae aire alrededor del tronco: ocupa la
+                columna más sus márgenes (40 px de cada lado) y se mide con ella,
+                así a media pantalla (ventanas divididas) el tronco se achica en
+                vez de salirse de la pantalla o tapar «¿Te quedó una duda?».
+                Los márgenes en % se miden contra el ancho de la columna. */}
+            <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+              <OdScene scene="tocon" fallbackSrc={mossTall} fallbackLabel="Tocón de madera" ratio="1 / 1" sx={{ width: 'calc(100% + 80px)', maxWidth: 640, ml: '-40px', mt: 'calc(min(100% + 80px, 640px) * -0.23)', mb: 'calc(min(100% + 80px, 640px) * -0.04)', pointerEvents: 'none' }} />
             </Box>
-            <Box sx={{ mt: { xs: 0, md: '34px' }, fontFamily: 'var(--font-heading)', fontSize: 27, lineHeight: 1.25, color: 'var(--color-neutral-500)' }}>
+            <Box sx={{ mt: { xs: 0, md: '34px' }, fontFamily: 'var(--font-heading)', fontSize: 27, lineHeight: 1.25, color: 'var(--color-neutral-300)' }}>
               ¿Te quedó una duda?
             </Box>
             <Box sx={{ mb: 3.25, fontFamily: 'var(--font-heading)', fontSize: 27, lineHeight: 1.25, color: 'var(--color-neutral-100)' }}>
@@ -92,7 +97,7 @@ export function OdFaq({ mossTall }) {
           <Box component="h2" sx={{ m: 0, fontFamily: 'var(--font-heading)', fontWeight: 400, fontSize: 'clamp(34px, 4vw, 58px)', lineHeight: 1.08, color: 'var(--color-neutral-100)', maxWidth: '18ch', textWrap: 'pretty' }}>
             Esto es lo que conviene saber antes de tu primer ejemplar.
           </Box>
-          <Box sx={{ mt: { xs: 5, md: 8 }, borderTop: '1px solid rgba(238,236,230,0.14)' }}>
+          <Box sx={{ mt: { xs: 5, md: 8 }, borderTop: '1px solid rgba(238,236,230,0.14)', bgcolor: { md: 'rgba(14,19,17,0.72)' }, backdropFilter: { md: 'blur(10px)' } }}>
             {FAQS.map((item, i) => {
               const isOpen = open === i;
               return (
@@ -108,7 +113,7 @@ export function OdFaq({ mossTall }) {
                     <Box component="span" sx={{ flexShrink: 0, width: 10, height: 10, borderRadius: '50%', border: '1px solid var(--color-neutral-500)', bgcolor: isOpen ? 'var(--color-accent-400)' : 'transparent', transition: 'background 260ms' }} />
                   </Box>
                   <Collapse in={isOpen}>
-                    <Box sx={{ m: 0, p: { xs: '0 4px 24px', md: '0 80px 28px 26px' }, fontSize: 15, lineHeight: 1.8, color: 'var(--color-neutral-400)' }}>
+                    <Box sx={{ m: 0, p: { xs: '0 4px 24px', md: '0 80px 28px 26px' }, fontSize: 15, lineHeight: 1.8, color: 'var(--color-neutral-300)' }}>
                       {item.a}
                     </Box>
                   </Collapse>
