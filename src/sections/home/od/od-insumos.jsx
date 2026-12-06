@@ -12,6 +12,7 @@ import { cdnImage } from 'src/lib/cdn-image';
 import { OdImage } from 'src/layouts/od/od-ui';
 import { OdPanel } from 'src/layouts/od/od-panel';
 import { SectionHead } from 'src/layouts/od/od-ornaments';
+import { useImageLoading } from 'src/layouts/od/od-warm-images';
 import { gsap, prefersReducedMotion } from 'src/layouts/od/od-gsap';
 
 // ----------------------------------------------------------------------
@@ -27,8 +28,10 @@ const sans = { fontFamily: 'var(--od-font-body)', fontWeight: 600, letterSpacing
 const eyebrow = { fontSize: 15, color: 'var(--color-neutral-400)' };
 
 function Foto({ item, width = 700 }) {
+  const ref = useRef(null);
+  const loading = useImageLoading(ref);
   return item.image ? (
-    <Box component="img" src={cdnImage(item.image, width)} alt={item.title} loading="lazy" sx={{ display: 'block', width: 1, height: 1, objectFit: 'cover' }} />
+    <Box ref={ref} component="img" src={cdnImage(item.image, width)} alt={item.title} loading={loading} sx={{ display: 'block', width: 1, height: 1, objectFit: 'cover' }} />
   ) : (
     <OdImage label={item.title} radius={0} sx={{ width: 1, height: 1, aspectRatio: 'auto' }} />
   );

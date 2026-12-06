@@ -6,7 +6,7 @@
 // Regla: son ambiente, nunca la foto de un producto o especie a la venta.
 // ----------------------------------------------------------------------
 
-const f = (name, by) => ({ src: `/fotos/ambiente/${name}.jpg`, by });
+const f = (name, by) => ({ src: `/fotos/ambiente/${name}.webp`, by });
 
 export const FOTOS = {
   criadero: f('criadero', 'Mamun Srizon'),

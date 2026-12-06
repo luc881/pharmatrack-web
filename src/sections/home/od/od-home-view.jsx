@@ -15,6 +15,7 @@ import { OdReveal } from 'src/layouts/od/od-motion';
 import { OdInkText } from 'src/layouts/od/od-ink-text';
 import { OdMasthead } from 'src/layouts/od/od-masthead';
 import { SectionHead } from 'src/layouts/od/od-ornaments';
+import { WarmImages } from 'src/layouts/od/od-warm-images';
 import { OdSmoothScroll } from 'src/layouts/od/od-smooth-scroll';
 import { gsap, prefersReducedMotion } from 'src/layouts/od/od-gsap';
 import { useNavCategories } from 'src/layouts/nav-categories-context';
@@ -129,7 +130,7 @@ export function OdHomeView({ species = [], products = [], articles = [], careShe
   usePhotoMotion();
 
   return (
-    <>
+    <WarmImages>
       <OdSmoothScroll />
 
       {/* Portada estilo Aldena: el video a sangre ocupa la primera pantalla, la
@@ -346,6 +347,6 @@ export function OdHomeView({ species = [], products = [], articles = [], careShe
       <OdFaq mossTall={IMG.mossTall} />
       {/* Cierre con el degradado prisma (reemplaza a la suscripción) */}
       <OdCierre ticker={ticker} media={media} />
-    </>
+    </WarmImages>
   );
 }

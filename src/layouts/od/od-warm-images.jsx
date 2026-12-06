@@ -1,0 +1,62 @@
+'use client';
+
+import { useState, useEffect, useContext, createContext, useSyncExternalStore } from 'react';
+
+// ----------------------------------------------------------------------
+// Fotos «tibias»: en el home, las fotos de más abajo se piden en cuanto la
+// página termina de cargar (mientras se ve el loader y la portada, cuando la
+// red ya no hace nada) en vez de esperar a que llegues a ellas: al bajar ya
+// están, sin que aparezcan de golpe. Solo dentro de <WarmImages> (el home): en
+// el catálogo serían cientos. Nunca con «ahorro de datos» ni en 2G.
+// ----------------------------------------------------------------------
+
+const WarmContext = createContext(false);
+
+export function WarmImages({ children }) {
+  return <WarmContext.Provider value>{children}</WarmContext.Provider>;
+}
+
+let idle = false;
+let started = false;
+const listeners = new Set();
+
+function start() {
+  if (started) return;
+  started = true;
+  const connection = navigator.connection;
+  if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return;
+  const ready = () => {
+    idle = true;
+    listeners.forEach((notify) => notify());
+  };
+  const whenIdle = () =>
+    window.requestIdleCallback
+      ? requestIdleCallback(ready, { timeout: 2000 })
+      : setTimeout(ready, 300);
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
+}
+
+const subscribe = (notify) => {
+  start();
+  listeners.add(notify);
+  return () => listeners.delete(notify);
+};
+
+// 'lazy' hasta que la página quedó libre; luego 'eager' dentro de <WarmImages>,
+// solo si la foto se muestra: una oculta en esta pantalla (display: none, p.
+// ej. la de respaldo de una escena 3D que en celular no sale) con 'eager' se
+// descargaría igual
+export function useImageLoading(ref) {
+  const warm = useContext(WarmContext);
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => idle,
+    () => false
+  );
+  const [eager, setEager] = useState(false);
+  useEffect(() => {
+    if (warm && ready && ref.current?.getClientRects().length) setEager(true);
+  }, [warm, ready, ref]);
+  return eager ? 'eager' : 'lazy';
+}

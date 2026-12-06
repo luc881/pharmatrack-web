@@ -9,6 +9,7 @@ import { RouterLink } from 'src/routes/components';
 import { cdnImage } from 'src/lib/cdn-image';
 
 import { BrandSeal } from './od-ornaments';
+import { useImageLoading } from './od-warm-images';
 
 // ----------------------------------------------------------------------
 // Primitivas del rediseño editorial (Opuntia Den). Comparten tokens de
@@ -24,6 +25,7 @@ export function OdImage({ src, alt = '', label = '', ratio = '1 / 1', radius = 1
   // la marca en vez del texto alternativo del navegador
   const [failed, setFailed] = useState(null);
   const imgRef = useRef(null);
+  const loading = useImageLoading(imgRef);
   useEffect(() => {
     // pudo fallar antes de hidratar: onError ya no se dispara
     const img = imgRef.current;
@@ -54,7 +56,7 @@ export function OdImage({ src, alt = '', label = '', ratio = '1 / 1', radius = 1
             component="img"
             src={cdnImage(src, width)}
             alt={alt}
-            loading="lazy"
+            loading={loading}
             onError={() => setFailed(src)}
             sx={{ width: 1, height: 1, display: 'block', objectFit: 'cover' }}
           />
