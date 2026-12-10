@@ -17,7 +17,6 @@ import { NavCategoriesProvider } from 'src/layouts/nav-categories-context';
 import { ProgressBar } from 'src/components/progress-bar';
 import { SiteSplash } from 'src/components/loading-screen';
 import { MotionLazy } from 'src/components/animate/motion-lazy';
-import { detectSettings } from 'src/components/settings/server';
 import { defaultSettings, SettingsProvider } from 'src/components/settings';
 
 import { AccountSync } from 'src/sections/account/account-sync';
@@ -60,20 +59,14 @@ export const metadata = {
 
 // ----------------------------------------------------------------------
 
+// ponytail: el sitio público no tiene panel de ajustes, así que la cookie de
+// ajustes nunca existe. Leerla (cookies()) volvía dinámica cada página: Vercel
+// la armaba en cada visita en vez de servirla de su caché.
 async function getAppConfig() {
-  if (CONFIG.isStaticExport) {
-    return {
-      cookieSettings: undefined,
-      dir: defaultSettings.direction,
-    };
-  } else {
-    const [settings] = await Promise.all([detectSettings()]);
-
-    return {
-      cookieSettings: settings,
-      dir: settings.direction,
-    };
-  }
+  return {
+    cookieSettings: undefined,
+    dir: defaultSettings.direction,
+  };
 }
 
 export default async function RootLayout({ children }) {

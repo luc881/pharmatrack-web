@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+
 import { OdLayout } from 'src/layouts/od/od-layout';
 
 import { AccountView } from 'src/sections/account/account-view';
@@ -13,7 +15,10 @@ export const metadata = {
 export default function Page() {
   return (
     <OdLayout sideArt={1200}>
-      <AccountView />
+      {/* useSearchParams pide Suspense al prerenderizar */}
+      <Suspense>
+        <AccountView />
+      </Suspense>
     </OdLayout>
   );
 }

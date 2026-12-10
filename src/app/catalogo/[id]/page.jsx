@@ -58,6 +58,11 @@ async function loadCatalog() {
   };
 }
 
+// Sin lista previa: cada página se arma en su primera visita y queda en la
+// caché de Vercel; se refresca sola en segundo plano según el revalidate de
+// sus fetch. Sin esto se armaba en cada visita.
+export const generateStaticParams = async () => [];
+
 export async function generateMetadata({ params }) {
   const { id: param } = await params;
 
