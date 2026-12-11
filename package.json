@@ -43,7 +43,7 @@
     "@mui/x-date-pickers": "^9.1.0",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.0.0",
-    "axios": "^1.16.0",
+    "axios": "^1.20.0",
     "dayjs": "^1.11.20",
     "embla-carousel": "^8.6.0",
     "embla-carousel-autoplay": "^8.6.0",
