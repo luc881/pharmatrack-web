@@ -51,6 +51,7 @@ export default async function Page({ params }) {
     ? {
         slug: (listings.find((l) => !l.morphs.length) ?? listings[0]).slug,
         count: listings.reduce((n, l) => n + l.count, 0),
+        exact: listings.some((l) => l.exact),
       }
     : null;
 
@@ -67,6 +68,7 @@ export default async function Page({ params }) {
           src,
           href: listing ? `/catalogo/${listing.slug}/` : null,
           count: listing?.count ?? 0,
+          exact: Boolean(listing?.exact),
         }
       );
     })

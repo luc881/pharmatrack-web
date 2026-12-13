@@ -42,7 +42,7 @@ const CARE_FIELDS = [
 const paraSx = { m: 0, mb: '20px', maxWidth: '68ch', fontSize: 16, lineHeight: 1.85 };
 
 export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], shippingEnabled = true, guide = null }) {
-  const { species, key, slug, photos, morphs, minPrice, maxPrice, compareAt = null, count = null, taxonPhoto = null, lots = [] } = item;
+  const { species, key, slug, photos, morphs, minPrice, maxPrice, compareAt = null, count = null, exact = false, taxonPhoto = null, lots = [] } = item;
 
   // Agotado: el listado existe (fotos/descripción de la especie) pero no
   // queda ningún ejemplar disponible para cotizar hoy — mismo criterio que
@@ -72,7 +72,8 @@ export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], sh
 
   // Con paquetes/colonias (tiers) el conteo de ejemplares no es 1:1 con
   // paquetes comprables, así que ahí se conserva el tope fijo de 9.
-  const maxQty = tiers.length ? 9 : Math.max(1, Math.min(9, lot ? lot.stock : (count ?? 9)));
+  // Tope por existencias solo con pago en línea (exact); por WhatsApp se acuerda en el chat
+  const maxQty = tiers.length || !exact ? 9 : Math.max(1, Math.min(9, lot ? lot.stock : count));
 
   const [qty, setQty] = useState(1);
   const [gal, setGal] = useState(0);
@@ -374,7 +375,7 @@ export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], sh
                         : { bgcolor: 'transparent', color: 'inherit', border: '1px solid var(--color-divider)', '&:hover': { borderColor: 'var(--color-accent)' } }),
                     }}
                   >
-                    {PIECE_SEX_LABELS[l.sex] ?? l.sex} · {l.stock}
+                    {PIECE_SEX_LABELS[l.sex] ?? l.sex}{l.stock != null && ` · ${l.stock}`}
                   </Box>
                 ))}
               </Box>

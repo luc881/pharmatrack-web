@@ -1,5 +1,6 @@
 import { getToken } from 'next-auth/jwt';
 
+import { apiTokenExpired } from 'src/auth';
 import { CONFIG } from 'src/global-config';
 import { visitorHeaders } from 'src/lib/visitor-headers';
 
@@ -18,7 +19,7 @@ async function apiToken(req) {
   for (const name of COOKIE_NAMES) {
     if (!req.cookies.get(name)) continue;
     const token = await getToken({ req, secret, salt: name, cookieName: name });
-    if (token?.apiToken) return token.apiToken;
+    if (token?.apiToken && !apiTokenExpired(token.apiToken)) return token.apiToken;
   }
   return null;
 }

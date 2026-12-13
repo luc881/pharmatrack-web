@@ -9,6 +9,7 @@ import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
 import { CONFIG } from 'src/global-config';
+import { useSiteSettings } from 'src/layouts/site-settings-context';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -34,9 +35,9 @@ const MAIN = [
   { label: 'Asesoría', href: paths.advisory },
 ];
 
-const HELP = [
-  { label: 'Envíos y entregas', href: paths.shipping },
-  { label: 'Rastrea tu envío', href: paths.tracking },
+const helpFor = (shippingEnabled) => [
+  { label: shippingEnabled ? 'Envíos y entregas' : 'Entregas', href: paths.shipping },
+  ...(shippingEnabled ? [{ label: 'Rastrea tu envío', href: paths.tracking }] : []),
   { label: 'Preguntas frecuentes', href: `${paths.root}#preguntas` },
   { label: 'Contacto', href: paths.contact },
   { label: 'Términos y privacidad', href: paths.terms },
@@ -103,6 +104,7 @@ export function OdMegaMenu({ open, onClose, onSearch, categories }) {
   const [closing, setClosing] = useState(false);
   const { ids } = useFavorites();
   const { count } = useCart();
+  const shipping = useSiteSettings()?.shipping_enabled !== false;
 
   const panelRef = useRef(null);
   const closeRef = useRef(null);
@@ -329,7 +331,7 @@ export function OdMegaMenu({ open, onClose, onSearch, categories }) {
           <Box sx={enter(4)}>
             <Box sx={labelSx}>Ayuda</Box>
             <Box sx={{ display: 'grid', gap: 1.25 }}>
-              {HELP.map((l) => (
+              {helpFor(shipping).map((l) => (
                 <Link key={l.href} component={RouterLink} href={l.href} onClick={onClose} sx={smallLinkSx}>
                   {l.label}
                 </Link>

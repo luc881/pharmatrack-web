@@ -8,7 +8,8 @@ import { RouterLink } from 'src/routes/components';
 
 import { AccountButton } from 'src/layouts/components/account-button';
 
-import { SITE_NAV } from './od-nav';
+import { siteNav } from './od-nav';
+import { useSiteSettings } from '../site-settings-context';
 
 // ----------------------------------------------------------------------
 // Barra de enlaces de la portada (solo en el home), en crema y encima del
@@ -20,8 +21,8 @@ import { SITE_NAV } from './od-nav';
 // Mismas rutas que la barra interior (sin Contacto: es el botón de la
 // derecha) + el ancla a las preguntas del home. Las `secondary` solo caben
 // en pantallas anchas; antes todo se partía en dos renglones.
-const NAV = [
-  ...SITE_NAV.filter((l) => l.href !== paths.contact),
+const navFor = (shippingEnabled) => [
+  ...siteNav(shippingEnabled).filter((l) => l.href !== paths.contact),
   { label: 'Preguntas', href: '#preguntas', anchor: true, secondary: true },
 ];
 
@@ -34,6 +35,7 @@ const navLinkSx = {
 };
 
 export function OdMasthead() {
+  const NAV = navFor(useSiteSettings()?.shipping_enabled !== false);
   return (
     <Box component="header" sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 3, px: { xs: '18px', md: 'var(--od-gutter)' }, pt: '18px', color: 'var(--od-papel)' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: { xs: 1.5, md: 3 }, flexWrap: 'nowrap' }}>

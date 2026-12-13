@@ -12,6 +12,19 @@ import { CONFIG } from 'src/global-config';
 // llamadas de cliente pasan por el proxy /api/shop.
 // ----------------------------------------------------------------------
 
+// La llave del API dura 30 días desde el login y no se renueva, pero la cookie
+// de Auth.js se alarga con cada visita: sin esto el cliente se ve "adentro"
+// con una llave que el API ya rechaza (Invalid authentication).
+export function apiTokenExpired(apiToken) {
+  try {
+    const part = apiToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const { exp } = JSON.parse(atob(part));
+    return typeof exp === 'number' && Date.now() / 1000 >= exp;
+  } catch {
+    return true;
+  }
+}
+
 async function exchangeForApiToken(idToken) {
   const res = await fetch(`${CONFIG.serverUrl}/api/v1/shop/auth/google`, {
     method: 'POST',
@@ -40,6 +53,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         token.apiToken = session.access_token;
         token.customerId = session.customer.id;
       }
+      // null = Auth.js borra la sesión: el sitio pide volver a entrar
+      if (!token.apiToken || apiTokenExpired(token.apiToken)) return null;
       return token;
     },
     async session({ session, token }) {

@@ -5,6 +5,7 @@ import {
   getProducts,
   getArticles,
   getCareSheets,
+  getSiteSettings,
 } from 'src/lib/public-api';
 
 import { articleSlug } from 'src/sections/articles/utils';
@@ -13,19 +14,21 @@ import { productSlug, buildListings, buildCategories } from 'src/sections/catalo
 // ----------------------------------------------------------------------
 
 export default async function sitemap() {
-  const [{ data: animals }, groups, articles, products, sheets] = await Promise.all([
+  const [{ data: animals }, groups, articles, products, sheets, site] = await Promise.all([
     getAnimals(),
     getGroups(),
     getArticles(),
     getProducts(),
     getCareSheets(),
+    getSiteSettings(),
   ]);
 
   return [
     { url: CONFIG.siteUrl, changeFrequency: 'daily' },
     { url: `${CONFIG.siteUrl}/catalogo`, changeFrequency: 'daily' },
     { url: `${CONFIG.siteUrl}/links`, changeFrequency: 'weekly' },
-    ...['criadero', 'asesoria', 'envios', 'rastreo', 'contacto'].map((page) => ({
+    // sin envíos, /rastreo no se anuncia (sigue sirviendo a guías ya enviadas)
+    ...['criadero', 'asesoria', 'envios', ...(site.shipping_enabled ? ['rastreo'] : []), 'contacto'].map((page) => ({
       url: `${CONFIG.siteUrl}/${page}`,
       changeFrequency: 'monthly',
     })),

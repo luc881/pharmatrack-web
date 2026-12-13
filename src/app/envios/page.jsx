@@ -3,22 +3,40 @@ import Box from '@mui/material/Box';
 import { OdPageHead } from 'src/layouts/od/od-ui';
 import { OdReveal } from 'src/layouts/od/od-motion';
 import { OdLayout } from 'src/layouts/od/od-layout';
+import { getSiteSettings } from 'src/lib/public-api';
 
 // ----------------------------------------------------------------------
 
-export const metadata = {
-  title: 'Envíos y entregas',
-  description:
-    'Cómo llega tu pedido: entrega en persona en CDMX sin costo o envío exprés en caja térmica al resto del país.',
-};
+// Con envíos apagados (Sitio web → Ajustes de la tienda) la página solo habla
+// de la entrega en persona en CDMX.
+export async function generateMetadata() {
+  const { shipping_enabled: shipping } = await getSiteSettings();
+  return shipping
+    ? {
+        title: 'Envíos y entregas',
+        description: 'Cómo llega tu pedido: entrega en persona en CDMX sin costo o envío en caja térmica al resto del país.',
+      }
+    : { title: 'Entregas', description: 'Entregamos en persona en la CDMX, sin costo. Punto y hora se acuerdan por WhatsApp.' };
+}
 
-const ZONES = [
-  { zone: 'CDMX', mode: 'Entrega en persona', time: '1 – 3 días', cost: 'Sin costo' },
-  { zone: 'Área metropolitana', mode: 'Mensajería local', time: 'Mismo día', cost: '$120 MXN' },
-  { zone: 'Resto del país', mode: 'Exprés con caja térmica', time: '24 – 48 h', cost: '$380 MXN' },
+const PICKUP = { zone: 'CDMX', mode: 'Entrega en persona', time: '1 – 3 días', cost: 'Sin costo' };
+const SHIPPING = [
+  { zone: 'Resto del país', mode: 'Paquetería en caja térmica', time: '24 – 48 h', cost: '$350 MXN' },
+  { zone: 'Zonas extendidas', mode: 'Servicio extendido', time: 'Según destino', cost: 'Se cotiza por WhatsApp' },
 ];
 
-const POINTS = [
+const PICKUP_POINTS = [
+  {
+    title: 'Punto y hora',
+    body: 'Te escribimos por WhatsApp para acordar dónde y cuándo nos vemos en la CDMX.',
+  },
+  {
+    title: 'Garantía',
+    body: 'Si algo llega mal, mándanos fotos dentro de las primeras 24 horas y reponemos los individuos afectados sin costo.',
+  },
+];
+
+const SHIPPING_POINTS = [
   {
     title: 'Días de salida',
     body: 'Solo lunes y martes, para que ningún paquete pase el fin de semana en tránsito.',
@@ -36,12 +54,19 @@ const POINTS = [
 const cellSx = { px: 2, py: 1.75, borderBottom: '1px solid var(--color-divider)', fontSize: 15 };
 const numSx = { ...cellSx, fontVariantNumeric: 'tabular-nums' };
 
-export default function Page() {
+export default async function Page() {
+  const { shipping_enabled: shipping } = await getSiteSettings();
+  const ZONES = shipping ? [PICKUP, ...SHIPPING] : [PICKUP];
+  const POINTS = shipping ? SHIPPING_POINTS : PICKUP_POINTS;
   return (
     <OdLayout>
       <OdPageHead
         title="Cómo llega tu pedido"
-        intro="Los invertebrados viajan mal con calor y con demora. Por eso solo salen a inicio de semana y en caja térmica, o se entregan en persona el mismo día."
+        intro={
+          shipping
+            ? 'Los invertebrados viajan mal con calor y con demora. Por eso solo salen a inicio de semana y en caja térmica, o se entregan en persona el mismo día.'
+            : 'Por ahora solo entregamos en persona en la CDMX: así tu pedido no pasa por calor ni demoras de paquetería.'
+        }
         introWidth="60ch"
       />
 

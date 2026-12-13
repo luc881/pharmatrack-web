@@ -9,6 +9,7 @@ import { CONFIG } from 'src/global-config';
 import { OdScene } from 'src/layouts/od/od-scene';
 import { OdPanel } from 'src/layouts/od/od-panel';
 import { OdFlowGradient } from 'src/layouts/od/od-flow-gradient';
+import { useSiteSettings } from 'src/layouts/site-settings-context';
 
 // ----------------------------------------------------------------------
 // Preguntas frecuentes (sección del home, ancla #preguntas). Fondo terracota,
@@ -17,8 +18,17 @@ import { OdFlowGradient } from 'src/layouts/od/od-flow-gradient';
 
 const WA = `https://wa.me/${CONFIG.whatsapp}`;
 
+const DELIVERY = {
+  q: '¿Cómo se hace el envío o la entrega?',
+  a: 'Entregamos en persona en puntos acordados de la CDMX y área metropolitana. Para otros estados enviamos por paquetería en caja térmica ($350 MXN), siempre saliendo lunes o martes.',
+};
+// envíos apagados (Sitio web → Ajustes de la tienda)
+const PICKUP_ONLY = {
+  q: '¿Cómo es la entrega?',
+  a: 'Por ahora solo entregamos en persona en puntos acordados de la CDMX y área metropolitana; punto y hora se acuerdan por WhatsApp.',
+};
+
 const FAQS = [
-  { q: '¿Cómo se hace el envío o la entrega?', a: 'Entregamos en persona en puntos acordados de la CDMX y área metropolitana. Para otros estados coordinamos envío exprés con caja térmica, siempre saliendo lunes o martes.' },
   { q: '¿Cuántos individuos incluye un cultivo?', a: 'Cada cultivo sale con 12 a 15 individuos de tallas mixtas, sustrato de arranque y hojarasca. Siempre mandamos algunos de más para cubrir cualquier baja del traslado.' },
   { q: '¿Son buenos para empezar?', a: 'Sí. Las especies marcadas como principiante toleran variaciones de humedad y temperatura ambiente sin equipo especial. En la ficha de cada una verás la dificultad indicada.' },
   { q: '¿Qué necesito tener listo antes?', a: 'Un contenedor con tapa y ventilación, sustrato húmedo, hojarasca seca y una zona de refugio. El kit de arranque trae todo eso montado si prefieres no armarlo por partes.' },
@@ -33,6 +43,8 @@ const NAMES = 'Preguntas frecuentes · ';
 const SALVIA = ['#0e1311', '#161B19', '#1f3a33', '#3d6b5c', '#7fa08e'];
 
 export function OdFaq({ mossTall }) {
+  const shipping = useSiteSettings()?.shipping_enabled !== false;
+  const faqs = [shipping ? DELIVERY : PICKUP_ONLY, ...FAQS];
 
   const [open, setOpen] = useState(0);
 
@@ -98,7 +110,7 @@ export function OdFaq({ mossTall }) {
             Esto es lo que conviene saber antes de tu primer ejemplar.
           </Box>
           <Box sx={{ mt: { xs: 5, md: 8 }, borderTop: '1px solid rgba(238,236,230,0.14)', bgcolor: { md: 'rgba(14,19,17,0.72)' }, backdropFilter: { md: 'blur(10px)' } }}>
-            {FAQS.map((item, i) => {
+            {faqs.map((item, i) => {
               const isOpen = open === i;
               return (
                 <Box key={item.q} sx={{ borderBottom: '1px solid rgba(238,236,230,0.14)', bgcolor: `rgba(238,236,230,${0.014 + i * 0.011})` }}>

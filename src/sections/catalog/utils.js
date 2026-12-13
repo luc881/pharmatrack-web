@@ -207,7 +207,11 @@ export function buildListings(animals) {
       compareAt: null,
       lastPrice: null,
       latestId: 0,
+      // count > 0 = disponible. Solo es una cantidad real si `exact` (el API
+      // publica existencias únicamente con pago en línea); si no, cuenta
+      // ejemplares y sirve solo para Disponible / Agotado.
       count: 0,
+      exact: false,
       photos: [],
       // Respaldo si ningun ejemplar trae foto propia: la del morph, si no la
       // de la especie. animalToCard usa photos[0] ?? taxonPhoto, para que una
@@ -233,15 +237,15 @@ export function buildListings(animals) {
     // ya no queda ninguno disponible), pero count/min/maxPrice solo cuentan
     // los disponibles: son los únicos comprables hoy.
     if (animal.status === 'available') {
-      const piece = animal.species.sale_format === 'piece';
-      // por pieza cuentan las piezas del lote, no los registros
-      entry.count += piece ? Number(animal.stock ?? 1) : 1;
-      if (piece) {
+      const stock = animal.stock == null ? null : Number(animal.stock);
+      entry.count += stock ?? 1;
+      if (stock != null) entry.exact = true;
+      if (animal.species.sale_format === 'piece') {
         entry.lots.push({
           sex: animal.sex,
           price: animal.price,
           compareAt: animal.compare_at_price ?? null,
-          stock: Number(animal.stock ?? 1),
+          stock,
         });
       }
       if (entry.minPrice === null || animal.price < entry.minPrice) {

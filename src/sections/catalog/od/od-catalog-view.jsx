@@ -71,7 +71,7 @@ export const animalToCard = (i, isNew = false) => {
   // banda roja se encarga de avisar "Agotado" y lee `card.soldOut` directo.
   const badge = isNew
     ? 'Nuevo'
-    : i.count > 0 && i.count <= 6
+    : i.exact && i.count > 0 && i.count <= 6
       ? `Últimos ${i.count}`
       : pct
         ? `-${pct}%`

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
-import { signIn, useSession } from 'next-auth/react';
+import { signIn, signOut, useSession } from 'next-auth/react';
 
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
@@ -24,8 +24,9 @@ import { useCart } from '../use-cart';
 
 // ----------------------------------------------------------------------
 // Página de cotización (estructura tipo "Mi carrito": ítems a la izquierda,
-// tarjeta de resumen a la derecha). Misma lógica de pedido: entrega en CDMX se
-// paga en línea con Mercado Pago; con envío se cierra por WhatsApp.
+// tarjeta de resumen a la derecha). Cómo se cierra lo decide el ajuste
+// checkout_mode: "whatsapp" (todo por WhatsApp) u "online" (entrega en CDMX se
+// paga con Mercado Pago; con envío sigue por WhatsApp).
 // ----------------------------------------------------------------------
 
 const buildSummary = (items, total) => {
@@ -123,10 +124,9 @@ function SummaryRow({ label, value, strong }) {
   );
 }
 
-const STEPS = ['Cotización', 'Datos y entrega', 'Pago'];
-
 // Indicador de pasos del checkout. Se puede volver a un paso anterior.
-function StepIndicator({ step, onGo }) {
+function StepIndicator({ step, onGo, payOnline }) {
+  const STEPS = ['Cotización', 'Datos y entrega', payOnline ? 'Pago' : 'Confirmar'];
   return (
     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: { xs: 1, sm: 2 }, mb: { xs: 4, md: 6 }, flexWrap: 'wrap' }}>
       {STEPS.map((label, i) => {
@@ -193,6 +193,8 @@ export function OdCartView() {
   // cliente la confirme (o la capture) antes de pedir la cotización
   const [address, setAddress] = useState(null);
   const [shippingEnabled, setShippingEnabled] = useState(true);
+  const [payOnline, setPayOnline] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [promo, setPromo] = useState('');
   const [promoMsg, setPromoMsg] = useState('');
   // Paso del checkout (0 cotización · 1 datos · 2 pago) y confirmación final
@@ -208,7 +210,9 @@ export function OdCartView() {
     fetch('/api/site-settings')
       .then((res) => (res.ok ? res.json() : null))
       .then((site) => {
-        if (site) setShippingEnabled(site.shipping_enabled !== false);
+        if (!site) return;
+        setShippingEnabled(site.shipping_enabled !== false);
+        setPayOnline(site.checkout_mode === 'online');
       })
       .catch(() => {});
   }, []);
@@ -279,12 +283,20 @@ export function OdCartView() {
         }),
       });
       const body = await res.json();
+      if (res.status === 401) {
+        // sesión caducada: se cierra aquí y se pide entrar otra vez; la
+        // cotización vive en el equipo, no se pierde
+        await signOut({ redirect: false });
+        setExpired(true);
+        setStep(1);
+        return;
+      }
       if (!res.ok) {
         setError(body.detail ?? 'No se pudo enviar el pedido. Inténtalo de nuevo.');
         return;
       }
 
-      if (isPickup) {
+      if (isPickup && payOnline) {
         const pay = await fetch(`/api/shop/orders/${body.id}/checkout`, { method: 'POST' });
         const payBody = await pay.json();
         if (!pay.ok) {
@@ -362,7 +374,7 @@ export function OdCartView() {
         </OdEmpty>
       ) : (
         <>
-          <StepIndicator step={step} onGo={setStep} />
+          <StepIndicator step={step} onGo={setStep} payOnline={payOnline} />
           <Box sx={{ display: 'grid', gap: { xs: 4, md: '48px' }, alignItems: 'start', gridTemplateColumns: { xs: '1fr', md: 'minmax(0, 1.5fr) minmax(340px, 0.62fr)' } }}>
             {/* Líneas (editables solo en el paso 0) */}
             <Box sx={{ minWidth: 0 }}>
@@ -466,14 +478,16 @@ export function OdCartView() {
                         </Button>
                         <Button className="od-fxbtn" data-fx fullWidth variant="contained" onClick={goToPay}
                           sx={{ borderRadius: '999px', bgcolor: 'var(--color-neutral-900)', '&:hover': { bgcolor: 'var(--color-neutral-900)' }, transition: 'transform 600ms var(--od-ease)' }}>
-                          Continuar al pago
+                          {payOnline ? 'Continuar al pago' : 'Continuar'}
                         </Button>
                       </Box>
                     </>
                   ) : (
                     <>
                       <Box sx={{ fontSize: 14, color: 'var(--color-neutral-700)', lineHeight: 1.6 }}>
-                        Entra con Google para guardar tu pedido y coordinar la entrega.
+                        {expired
+                          ? 'Tu sesión caducó. Vuelve a entrar para enviar tu pedido; tu cotización se conserva.'
+                          : 'Entra con Google para guardar tu pedido y coordinar la entrega.'}
                       </Box>
                       <Button className="od-fxbtn" data-fx fullWidth variant="contained" onClick={() => signIn('google')}
                         sx={{ mt: 2, borderRadius: '999px', py: 1.25, bgcolor: 'var(--color-neutral-900)', '&:hover': { bgcolor: 'var(--color-neutral-900)' }, transition: 'transform 600ms var(--od-ease)' }}>
@@ -527,7 +541,7 @@ export function OdCartView() {
                     </Button>
                     <Button className="od-fxbtn" data-fx fullWidth variant="contained" loading={placing} onClick={handleOrder}
                       sx={{ borderRadius: '999px', bgcolor: 'var(--color-neutral-900)', '&:hover': { bgcolor: 'var(--color-neutral-900)' }, transition: 'transform 600ms var(--od-ease)' }}>
-                      {isPickup ? `Pagar ${fCurrency(total)}` : 'Pedir cotización'}
+                      {isPickup && payOnline ? `Pagar ${fCurrency(total)}` : 'Enviar pedido por WhatsApp'}
                     </Button>
                   </Box>
                 </Box>

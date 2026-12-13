@@ -272,7 +272,7 @@ function Varieties({ items }) {
             <Box sx={{ mt: 1, fontFamily: 'var(--od-font-display)', fontSize: 20 }}>{v.name}</Box>
             {v.href && (
               <Box sx={{ fontSize: 'var(--od-text-sm)', color: 'var(--od-text-muted)' }}>
-                {v.count} en venta →
+                {v.exact ? `${v.count} en venta →` : 'En venta →'}
               </Box>
             )}
           </>
@@ -482,7 +482,7 @@ export function OdCareSheetDetailView({ guide, forSale = null, varieties = [] })
                     whiteSpace: 'nowrap',
                   }}
                 >
-                  {forSale.count} en venta →
+                  {forSale.exact ? `${forSale.count} en venta →` : 'En venta →'}
                 </SheetLink>
               )}
             </Box>
@@ -879,7 +879,9 @@ export function OdCareSheetDetailView({ guide, forSale = null, varieties = [] })
               <Box sx={{ px: 2.5, py: 2.5, display: 'grid', gap: 2 }}>
                 <Box sx={{ fontFamily: 'var(--od-font-display)', fontSize: 22, lineHeight: 1.25 }}>
                   {forSale
-                    ? `${forSale.count} ${forSale.count === 1 ? 'ejemplar disponible' : 'ejemplares disponibles'}`
+                    ? forSale.exact
+                      ? `${forSale.count} ${forSale.count === 1 ? 'ejemplar disponible' : 'ejemplares disponibles'}`
+                      : 'Disponible ahora'
                     : 'Te ayudamos por WhatsApp.'}
                 </Box>
                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
