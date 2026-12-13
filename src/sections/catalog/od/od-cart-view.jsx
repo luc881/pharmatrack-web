@@ -186,6 +186,8 @@ export function OdCartView() {
   const [address, setAddress] = useState(null);
   const [shippingEnabled, setShippingEnabled] = useState(true);
   const [payOnline, setPayOnline] = useState(false);
+  // Campo de código: solo con «Códigos de promoción» prendido en el dashboard
+  const [promoOn, setPromoOn] = useState(false);
   const [expired, setExpired] = useState(false);
   const [promo, setPromo] = useState('');
   const [promoMsg, setPromoMsg] = useState('');
@@ -204,6 +206,7 @@ export function OdCartView() {
         if (!site) return;
         setShippingEnabled(site.shipping_enabled !== false);
         setPayOnline(site.checkout_mode === 'online');
+        setPromoOn(site.promo_codes_enabled === true);
       })
       .catch(() => {});
   }, []);
@@ -513,6 +516,7 @@ export function OdCartView() {
                   </Box>
 
                   {/* Código de promoción (estructura; aún sin backend) */}
+                  {promoOn && (
                   <Box
                     component="form"
                     onSubmit={(e) => {
@@ -533,7 +537,8 @@ export function OdCartView() {
                       <Iconify icon="eva:arrow-forward-outline" width={20} />
                     </Box>
                   </Box>
-                  {promoMsg && <Box sx={{ mt: 1, fontSize: 13, color: 'var(--color-neutral-600)' }}>{promoMsg}</Box>}
+                  )}
+                  {promoOn && promoMsg && <Box sx={{ mt: 1, fontSize: 13, color: 'var(--color-neutral-600)' }}>{promoMsg}</Box>}
 
                   {error && <Alert severity="error" sx={{ mt: 2, typography: 'caption' }}>{error}</Alert>}
 
