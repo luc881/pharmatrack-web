@@ -58,6 +58,11 @@ export function SignInPrompt({ title = 'Entra a tu cuenta', description }) {
       >
         Continuar con Google
       </Button>
+      <Box sx={{ mt: 2, typography: 'caption', color: 'text.secondary' }}>
+        Al continuar aceptas el{' '}
+        <Box component={RouterLink} href={paths.privacy} sx={{ color: 'inherit' }}>aviso de privacidad</Box> y los{' '}
+        <Box component={RouterLink} href={paths.terms} sx={{ color: 'inherit' }}>términos</Box>.
+      </Box>
     </Card>
   );
 }

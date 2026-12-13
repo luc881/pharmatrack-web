@@ -11,6 +11,9 @@ import { RouterLink } from 'src/routes/components';
 import { CONFIG } from 'src/global-config';
 import { FOTOS_AUTORES } from 'src/lib/fotos-ambiente';
 
+import { openCookieConsent } from 'src/components/cookie-consent';
+
+import { useSiteSettings } from '../site-settings-context';
 import { SealFace, scrollToTop, sealHoverSx } from './od-scroll-seal';
 
 // ----------------------------------------------------------------------
@@ -38,6 +41,7 @@ const REDES = [
 ];
 
 const navBd = '1px solid rgba(238,236,230,0.14)';
+const legalSx = { color: 'inherit', textDecoration: 'underline', textUnderlineOffset: '3px', '&:hover': { color: 'var(--color-neutral-200)' } };
 
 function useClock() {
   const [now, setNow] = useState(null);
@@ -52,6 +56,7 @@ function useClock() {
 
 export function OdFooter() {
   const now = useClock();
+  const shipping = useSiteSettings()?.shipping_enabled !== false;
   const clock = now ? now.toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : '';
   const today = now ? now.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
 
@@ -97,7 +102,7 @@ export function OdFooter() {
           <Box sx={{ fontSize: 14, lineHeight: 1.65, color: 'var(--color-neutral-400)' }}>
             Lun a vie 11–19 h · Sáb 11–15 h
             <br />
-            Envíos coordinados por WhatsApp
+            {shipping ? 'Envíos coordinados por WhatsApp' : 'Entregas en persona en CDMX'}
           </Box>
         </Box>
 
@@ -132,7 +137,14 @@ export function OdFooter() {
           </Box>
           <Box>Camadas nuevas cada mes</Box>
         </Box>
-        <Box sx={{ textAlign: { sm: 'right' } }}>©{new Date().getFullYear()} Opuntia Den</Box>
+        <Box sx={{ textAlign: { sm: 'right' } }}>
+          <Box>©{new Date().getFullYear()} Opuntia Den</Box>
+          <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', justifyContent: { sm: 'flex-end' } }}>
+            <Link component={RouterLink} href={paths.privacy} sx={legalSx}>Aviso de privacidad</Link>
+            <Link component={RouterLink} href={paths.terms} sx={legalSx}>Términos</Link>
+            <Link component="button" type="button" onClick={openCookieConsent} sx={{ ...legalSx, font: 'inherit' }}>Cookies</Link>
+          </Box>
+        </Box>
       </Box>
       <Box sx={{ mt: 2, fontSize: 14, color: 'var(--color-neutral-400)' }}>
         Fotos de ambiente: {FOTOS_AUTORES.join(', ')} · vía Unsplash

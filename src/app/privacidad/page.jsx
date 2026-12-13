@@ -19,7 +19,7 @@ const SECTIONS = [
   },
   {
     title: 'Datos que recabamos',
-    body: `Al iniciar sesión con Google: tu nombre, correo electrónico y foto de perfil. Al hacer un pedido: teléfono de contacto y, si eliges envío, dirección de entrega (que puedes guardar en «Mi cuenta»), además de la dirección IP desde la que se hace el pedido, que usamos solo para prevenir abusos. No recibimos ni almacenamos datos de tarjetas: los pagos en línea los procesa Mercado Pago en sus propios sistemas.`,
+    body: `Al iniciar sesión con Google: tu nombre, correo electrónico y foto de perfil. Al hacer un pedido: teléfono de contacto y, si eliges envío, dirección de entrega (que puedes guardar en «Mi cuenta»), además de la dirección IP desde la que se hace el pedido, que usamos solo para prevenir abusos y borramos a los 7 días. No recibimos ni almacenamos datos de tarjetas: los pagos en línea los procesa Mercado Pago en sus propios sistemas.`,
   },
   {
     title: 'Para qué los usamos',
@@ -31,11 +31,11 @@ const SECTIONS = [
   },
   {
     title: 'Conservación y seguridad',
-    body: `Tus datos se almacenan en servidores con acceso restringido y cifrado en tránsito. La sesión usa cookies estrictamente necesarias para mantenerte dentro de tu cuenta; no usamos cookies de publicidad ni rastreo de terceros. La página «Rastrea tu envío» consulta el estado de un paquete solo con el número de guía y no muestra datos del destinatario.`,
+    body: `Tus datos se almacenan en servidores con acceso restringido y cifrado en tránsito. La sesión usa cookies estrictamente necesarias para mantenerte dentro de tu cuenta, y el navegador guarda tu carrito y tus favoritos. Solo si lo aceptas en el aviso de cookies, usamos Vercel Analytics y Speed Insights para contar visitas y medir la velocidad del sitio de forma agregada: no usan cookies ni nos dicen quién eres. Puedes cambiar tu elección cuando quieras con el enlace «Cookies» al pie de cada página. No usamos cookies de publicidad. La página «Rastrea tu envío» consulta el estado de un paquete solo con el número de guía y no muestra datos del destinatario.`,
   },
   {
     title: 'Cambios a este aviso',
-    body: `Si este aviso cambia, publicaremos la versión actualizada en esta misma página. Última actualización: noviembre de 2026.`,
+    body: `Si este aviso cambia, publicaremos la versión actualizada en esta misma página. Última actualización: diciembre de 2026.`,
   },
 ];
 

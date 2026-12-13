@@ -490,6 +490,11 @@ export function OdCartView() {
                         sx={{ mt: 2, borderRadius: '999px', py: 1.25, bgcolor: 'var(--color-neutral-900)', '&:hover': { bgcolor: 'var(--color-neutral-900)' }, transition: 'transform 600ms var(--od-ease)' }}>
                         Entrar para continuar
                       </Button>
+                      <Box sx={{ mt: 1.5, fontSize: 12.5, color: 'var(--color-neutral-600)', textAlign: 'center' }}>
+                        Al entrar aceptas el{' '}
+                        <Box component={RouterLink} href={paths.privacy} sx={{ color: 'inherit' }}>aviso de privacidad</Box> y los{' '}
+                        <Box component={RouterLink} href={paths.terms} sx={{ color: 'inherit' }}>términos</Box>.
+                      </Box>
                       <Button color="inherit" size="small" fullWidth sx={{ mt: 1 }} onClick={() => setStep(0)}>
                         Atrás
                       </Button>
@@ -541,6 +546,11 @@ export function OdCartView() {
                       {isPickup && payOnline ? `Pagar ${fCurrency(total)}` : 'Enviar pedido por WhatsApp'}
                     </Button>
                   </Box>
+                  <Box sx={{ mt: 1.5, fontSize: 12.5, color: 'var(--color-neutral-600)', textAlign: 'center' }}>
+                        Al enviar tu pedido aceptas el{' '}
+                        <Box component={RouterLink} href={paths.privacy} sx={{ color: 'inherit' }}>aviso de privacidad</Box> y los{' '}
+                        <Box component={RouterLink} href={paths.terms} sx={{ color: 'inherit' }}>términos</Box>.
+                      </Box>
                 </Box>
               )}
             </Box>

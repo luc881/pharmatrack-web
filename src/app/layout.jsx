@@ -1,8 +1,6 @@
 import 'src/global.css';
 
 import { SessionProvider } from 'next-auth/react';
-import { Analytics } from '@vercel/analytics/next';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
@@ -16,6 +14,7 @@ import { NavCategoriesProvider } from 'src/layouts/nav-categories-context';
 
 import { ProgressBar } from 'src/components/progress-bar';
 import { SiteSplash } from 'src/components/loading-screen';
+import { CookieConsent } from 'src/components/cookie-consent';
 import { MotionLazy } from 'src/components/animate/motion-lazy';
 import { defaultSettings, SettingsProvider } from 'src/components/settings';
 
@@ -107,8 +106,7 @@ export default async function RootLayout({ children }) {
                   </NavCategoriesProvider>
                 </SessionProvider>
               </MotionLazy>
-              <Analytics />
-              <SpeedInsights />
+              <CookieConsent />
             </ThemeProvider>
           </AppRouterCacheProvider>
         </SettingsProvider>
