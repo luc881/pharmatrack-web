@@ -10,7 +10,6 @@ import {
   getCareSheet,
   getCareSheets,
   getSiteSettings,
-  getSpeciesCatalog,
 } from 'src/lib/public-api';
 
 import { renderInline } from 'src/sections/care-sheets/sheet-markdown';
@@ -51,10 +50,10 @@ const findListing = (listings, parsed) => {
 };
 
 async function loadCatalog() {
-  const [{ data: animals }, groups, taxa] = await Promise.all([getAnimals(), getGroups(), getSpeciesCatalog()]);
+  const [{ data: animals }, groups] = await Promise.all([getAnimals(), getGroups()]);
   return {
     groups,
-    listings: buildListings(animals, taxa),
+    listings: buildListings(animals),
   };
 }
 

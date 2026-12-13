@@ -5,7 +5,6 @@ import {
   getProducts,
   getArticles,
   getCareSheets,
-  getSpeciesCatalog,
 } from 'src/lib/public-api';
 
 import { articleSlug } from 'src/sections/articles/utils';
@@ -14,12 +13,11 @@ import { productSlug, buildListings, buildCategories } from 'src/sections/catalo
 // ----------------------------------------------------------------------
 
 export default async function sitemap() {
-  const [{ data: animals }, groups, articles, products, taxa, sheets] = await Promise.all([
+  const [{ data: animals }, groups, articles, products, sheets] = await Promise.all([
     getAnimals(),
     getGroups(),
     getArticles(),
     getProducts(),
-    getSpeciesCatalog(),
     getCareSheets(),
   ]);
 
@@ -35,7 +33,7 @@ export default async function sitemap() {
       url: `${CONFIG.siteUrl}/catalogo/${category.slug}`,
       changeFrequency: 'daily',
     })),
-    ...buildListings(animals, taxa).map((item) => ({
+    ...buildListings(animals).map((item) => ({
       url: `${CONFIG.siteUrl}/catalogo/${item.slug}`,
       changeFrequency: 'daily',
     })),

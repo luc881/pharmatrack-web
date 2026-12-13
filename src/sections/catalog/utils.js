@@ -182,11 +182,10 @@ export function parseListingParam(param) {
   return null;
 }
 
-// Antes esta funcion nacia de los ejemplares, asi que una especie sin ninguno
-// no producia tarjeta. Ahora nace de los taxones visibles y les adjunta sus
-// ejemplares: los que no tengan quedan con count 0, que es exactamente el
-// camino "Agotado" que animalToCard ya implementa.
-export function buildListings(animals, taxa = []) {
+// Una tarjeta por especie (sin variedad) o variedad, con sus ejemplares
+// marcados para la tienda. Los que ya se vendieron también llegan
+// (include_unavailable): así una tarjeta sin disponibles queda «Agotado».
+export function buildListings(animals) {
   const map = new Map();
 
   const seed = (species, variety) => {
@@ -225,18 +224,7 @@ export function buildListings(animals, taxa = []) {
     return entry;
   };
 
-  // 1) Una entrada por cada taxon visible: la especie base y cada variedad.
-  //    En una especie de genes un gen suelo no es algo que se venda: sus
-  //    entradas salen de las combinaciones que hay en los ejemplares.
-  taxa.forEach((species) => {
-    // la nominal se anuncia aparte de sus variedades: oculta, no hay tarjeta
-    // base, pero Glacier sigue
-    if (species.nominal_public !== false) seed(species, null);
-    if (species.variety_mode === 'genes') return;
-    (species.morphs ?? []).forEach((morph) => seed(species, morph));
-  });
-
-  // 2) Adjuntar los ejemplares a su entrada (creandola si el taxon no vino).
+  // Cada ejemplar a su tarjeta (creándola con el primero)
   animals.forEach((animal) => {
     if (!animal.species) return;
     const entry = seed(animal.species, varietyOf(animal));

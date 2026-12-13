@@ -1,5 +1,5 @@
 import { OdLayout } from 'src/layouts/od/od-layout';
-import { getAnimals, getProducts, getArticles, getCareSheets, getSiteSettings, getSpeciesCatalog } from 'src/lib/public-api';
+import { getAnimals, getProducts, getArticles, getCareSheets, getSiteSettings } from 'src/lib/public-api';
 
 import { buildListings } from 'src/sections/catalog/utils';
 import { OdHomeView } from 'src/sections/home/od/od-home-view';
@@ -7,16 +7,15 @@ import { OdHomeView } from 'src/sections/home/od/od-home-view';
 // ----------------------------------------------------------------------
 
 export default async function Page() {
-  const [{ data: animals }, taxa, products, articles, site, careSheets] = await Promise.all([
+  const [{ data: animals }, products, articles, site, careSheets] = await Promise.all([
     getAnimals(),
-    getSpeciesCatalog(),
     getProducts(),
     getArticles(),
     getSiteSettings(),
     getCareSheets(),
   ]);
 
-  const listings = buildListings(animals, taxa);
+  const listings = buildListings(animals);
 
   return (
     <OdLayout homeMasthead>

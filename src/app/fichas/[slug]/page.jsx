@@ -44,7 +44,7 @@ export default async function Page({ params }) {
   // Ejemplares en venta de esta especie: el listado sin morph si existe,
   // si no el primero; el conteo suma todos sus morphs
   const [{ data: animals }, taxa] = await Promise.all([getAnimals(), getSpeciesCatalog()]);
-  const listings = buildListings(animals, taxa).filter(
+  const listings = buildListings(animals).filter(
     (l) => l.count > 0 && l.species.id === sheet.species_id
   );
   const forSale = listings.length

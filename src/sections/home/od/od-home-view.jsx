@@ -67,9 +67,7 @@ export function OdHomeView({ species = [], products = [], articles = [], careShe
   // fotos de ambiente provisionales (ver src/lib/fotos-ambiente.js)
   const CAT_IMAGES = [FOTOS.isopodoAmarillo.src, FOTOS.terrario.src, FOTOS.isopodoMusgo.src, FOTOS.isopodoBlanco.src, FOTOS.fichas.src, FOTOS.divulgacion.src];
 
-  // buildListings siembra el Map con `taxa` (orden alfabético del backend),
-  // ya no con `animals` (Animal.id desc): sin reordenar, la home abriría con
-  // la primera especie del alfabeto en vez de lo más nuevo con existencias.
+  // Lo que tiene existencias primero y, entre iguales, lo más nuevo.
   const sorted = [...species].sort((a, b) => b.count - a.count || b.latestId - a.latestId);
   // "Disponibles ahora": solo lo que tiene existencias. Si no hay nada en
   // existencia se cae a la selección de siempre para no dejar la sección vacía.
