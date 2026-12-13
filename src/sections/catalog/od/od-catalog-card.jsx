@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 
 import { RouterLink } from 'src/routes/components';
 
+import { cdnImage } from 'src/lib/cdn-image';
 import { Star, OdImage } from 'src/layouts/od/od-ui';
 
 import { Iconify } from 'src/components/iconify';
@@ -42,7 +43,7 @@ export function OdCatalogCard({ card, horizontal = false }) {
       {!horizontal && card.image2 && card.image2 !== card.image && (
         <Box
           component="img"
-          src={card.image2}
+          src={cdnImage(card.image2, 800)}
           alt=""
           loading="lazy"
           sx={{

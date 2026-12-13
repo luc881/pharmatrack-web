@@ -15,6 +15,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { fCurrency } from 'src/utils/format-number';
 
+import { cdnImage } from 'src/lib/cdn-image';
 import { Pill, Display, OdEmpty } from 'src/layouts/od/od-ui';
 
 import { Iconify } from 'src/components/iconify';
@@ -58,7 +59,7 @@ function CartRow({ item, onQty, onRemove }) {
         {...(item.url ? { component: RouterLink, href: item.url } : {})}
         sx={{ width: { xs: 96, md: 116 }, flexShrink: 0, aspectRatio: '1 / 1', borderRadius: '12px', overflow: 'hidden', display: 'block', bgcolor: 'var(--color-neutral-200)' }}
       >
-        {item.image && <Box component="img" src={item.image} alt={item.title} sx={{ width: 1, height: 1, objectFit: 'cover', display: 'block' }} />}
+        {item.image && <Box component="img" src={cdnImage(item.image, 120)} alt={item.title} sx={{ width: 1, height: 1, objectFit: 'cover', display: 'block' }} />}
       </Box>
 
       <Box sx={{ minWidth: 0, flexGrow: 1 }}>
@@ -387,7 +388,7 @@ export function OdCartView() {
                     // recap compacto de solo lectura en datos/pago
                     <Box key={item.key} sx={{ py: 2, borderBottom: '1px solid var(--color-divider)', display: 'flex', gap: 2, alignItems: 'center' }}>
                       <Box sx={{ width: 56, height: 56, flexShrink: 0, borderRadius: '10px', overflow: 'hidden', bgcolor: 'var(--color-neutral-200)' }}>
-                        {item.image && <Box component="img" src={item.image} alt={item.title} sx={{ width: 1, height: 1, objectFit: 'cover', display: 'block' }} />}
+                        {item.image && <Box component="img" src={cdnImage(item.image, 120)} alt={item.title} sx={{ width: 1, height: 1, objectFit: 'cover', display: 'block' }} />}
                       </Box>
                       <Box sx={{ minWidth: 0, flexGrow: 1 }}>
                         <Box sx={{ fontFamily: 'var(--font-heading)', fontSize: 16 }}>{item.title}</Box>

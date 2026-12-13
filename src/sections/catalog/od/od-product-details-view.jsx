@@ -11,6 +11,7 @@ import { RouterLink } from 'src/routes/components';
 import { fCurrency } from 'src/utils/format-number';
 
 import { CONFIG } from 'src/global-config';
+import { cdnImage } from 'src/lib/cdn-image';
 import { OdReveal } from 'src/layouts/od/od-motion';
 import { OdImage, Display } from 'src/layouts/od/od-ui';
 
@@ -175,7 +176,7 @@ export function OdProductDetailsView({ product, related = [], shippingEnabled = 
             {product.components.map((c, i) => (
               <Box key={c.product_id} sx={{ p: 2, gap: 2, display: 'flex', alignItems: 'center', borderTop: i === 0 ? 'none' : '1px solid var(--color-divider)' }}>
                 <Box sx={{ width: 48, height: 48, flexShrink: 0, borderRadius: '10px', overflow: 'hidden', bgcolor: 'var(--color-neutral-200)' }}>
-                  {c.image && <Box component="img" src={c.image} alt={c.title} sx={{ width: 1, height: 1, objectFit: 'cover', display: 'block' }} />}
+                  {c.image && <Box component="img" src={cdnImage(c.image, 120)} alt={c.title} sx={{ width: 1, height: 1, objectFit: 'cover', display: 'block' }} />}
                 </Box>
                 <Box sx={{ flexGrow: 1, fontSize: 15 }}>{c.title}</Box>
                 <Box sx={{ fontSize: 14, color: 'var(--color-neutral-600)' }}>× {c.quantity}</Box>
