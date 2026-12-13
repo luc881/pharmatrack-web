@@ -15,12 +15,12 @@ import { RouterLink } from 'src/routes/components';
 
 import { fCurrency } from 'src/utils/format-number';
 
-import { CONFIG } from 'src/global-config';
 import { Pill, Display, OdEmpty } from 'src/layouts/od/od-ui';
 
 import { Iconify } from 'src/components/iconify';
 
 import { useCart } from '../use-cart';
+import { orderWhatsAppUrl } from '../order-whatsapp';
 
 // ----------------------------------------------------------------------
 // Página de cotización (estructura tipo "Mi carrito": ítems a la izquierda,
@@ -28,15 +28,6 @@ import { useCart } from '../use-cart';
 // checkout_mode: "whatsapp" (todo por WhatsApp) u "online" (entrega en CDMX se
 // paga con Mercado Pago; con envío sigue por WhatsApp).
 // ----------------------------------------------------------------------
-
-const buildSummary = (items, total) => {
-  const lines = items.map((item) => {
-    const qty = item.unit ? `${item.qty} ${item.unit} de` : `${item.qty}×`;
-    const detail = item.detail ? ` (${item.detail})` : '';
-    return `• ${qty} ${item.title}${detail} — ${fCurrency(item.price * item.qty)}`;
-  });
-  return `Hola, me gustaría cotizar este pedido:\n\n${lines.join('\n')}\n\nTotal estimado: ${fCurrency(total)}`;
-};
 
 const circleBtn = {
   width: 44,
@@ -202,7 +193,6 @@ export function OdCartView() {
   const [confirmed, setConfirmed] = useState(null);
 
   const signedIn = status === 'authenticated';
-  const summary = buildSummary(items, total);
   const isPickup = delivery === 'pickup' || !shippingEnabled;
   const phoneOk = phone.replace(/\D/g, '').length >= 10;
 
@@ -311,11 +301,13 @@ export function OdCartView() {
 
       const code = body.code ?? `#${body.id}`;
       clear();
-      const text = `Hola, acabo de hacer el pedido ${code} en la página:\n\n${summary}`;
-      window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      const waUrl = orderWhatsAppUrl(body);
+      // Se abre después de guardar (await): Safari y otros pueden bloquear la
+      // ventana; por eso la confirmación trae el botón «Abrir WhatsApp»
+      window.open(waUrl, '_blank', 'noopener');
       // pantalla de confirmación en la página (la ruta de pago en línea redirige
       // a Mercado Pago, así que su confirmación llega por su URL de retorno)
-      setConfirmed({ code });
+      setConfirmed({ code, waUrl });
     } catch {
       setError('No se pudo enviar el pedido. Revisa tu conexión.');
     } finally {
@@ -349,8 +341,12 @@ export function OdCartView() {
             {confirmed.code}
           </Box>
           . Te escribimos por WhatsApp para coordinar la entrega. También te llegó un correo con el detalle.
+          ¿No se abrió WhatsApp? Mándanos el resumen con el botón.
         </Box>
         <Box sx={{ mt: 5, display: 'flex', flexWrap: 'wrap', gap: 1.5, justifyContent: 'center' }}>
+          <Button href={confirmed.waUrl} target="_blank" rel="noopener" variant="outlined" color="inherit" sx={{ borderRadius: '999px', px: 3 }}>
+            Abrir WhatsApp
+          </Button>
           <Button className="od-fxbtn" data-fx component={RouterLink} href={paths.catalog} variant="contained" sx={{ borderRadius: '999px', px: 3, bgcolor: 'var(--color-neutral-900)', '&:hover': { bgcolor: 'var(--color-neutral-900)' }, transition: 'transform 600ms var(--od-ease)' }}>
             Seguir viendo
           </Button>

@@ -20,8 +20,11 @@ import { fDate } from 'src/utils/format-time';
 import { fCurrency } from 'src/utils/format-number';
 
 import { Pill, OdEmpty } from 'src/layouts/od/od-ui';
+import { useSiteSettings } from 'src/layouts/site-settings-context';
 
 import { Label } from 'src/components/label';
+
+import { orderWhatsAppUrl } from 'src/sections/catalog/order-whatsapp';
 
 import { SignInPrompt } from './account-view';
 import { TrackingDetails } from './tracking-details';
@@ -76,6 +79,9 @@ function Tracking({ order }) {
 function OrderCard({ order, onCancel, onPay }) {
   const state = ORDER_STATUS[order.status] ?? ORDER_STATUS.pending;
   const isPickup = order.delivery_method === 'pickup';
+  // el pago en línea solo existe con checkout_mode "online" (Ajustes de la tienda)
+  const site = useSiteSettings();
+  const payOnline = isPickup && site?.checkout_mode === 'online';
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -171,16 +177,22 @@ function OrderCard({ order, onCancel, onPay }) {
           <Collapse in={!confirming}>
             <Box sx={{ mt: 1, gap: 1, display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
               <Typography variant="caption" sx={{ flexGrow: 1, color: 'text.secondary' }}>
-                {isPickup
+                {payOnline
                   ? 'Este pedido sigue pendiente de pago. Al pagarlo acordamos por WhatsApp el punto y la hora de entrega.'
-                  : 'Te confirmamos disponibilidad, envío y total. Todavía no se cobra nada. ¿Te equivocaste? Cancela y vuelve a hacer el pedido desde el carrito.'}
+                  : isPickup
+                    ? 'Te escribimos por WhatsApp para acordar el punto y la hora de entrega. ¿No nos llegó tu mensaje? Envíalo de nuevo.'
+                    : 'Te confirmamos disponibilidad, envío y total. Todavía no se cobra nada. ¿Te equivocaste? Cancela y vuelve a hacer el pedido desde el carrito.'}
               </Typography>
               <Button size="small" color="error" disabled={paying} onClick={() => setConfirming(true)}>
                 Cancelar
               </Button>
-              {isPickup && (
+              {payOnline ? (
                 <Button size="small" variant="contained" loading={paying} onClick={handlePay}>
                   Pagar ahora
+                </Button>
+              ) : (
+                <Button size="small" variant="contained" href={orderWhatsAppUrl(order)} target="_blank" rel="noopener">
+                  Enviar por WhatsApp
                 </Button>
               )}
             </Box>
