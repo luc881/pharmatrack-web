@@ -275,8 +275,8 @@ export function OdArticleDetailView({ article, related = [] }) {
       {article.cover_image && (
         <Box sx={{ px: { xs: '18px', md: 'var(--od-gutter)' } }}>
           <OdReveal sx={{ maxWidth: 1180, mx: 'auto' }}>
-            {/* portada grande: solo brillo (inclinarla tanto marea) */}
-            <Box data-fx className="od-glare" sx={{ position: 'relative', overflow: 'hidden' }}>
+            {/* portada grande: sin inclinar (marea) ni destello */}
+            <Box sx={{ position: 'relative', overflow: 'hidden' }}>
               <OdImage
                 src={article.cover_image}
                 alt={article.title}

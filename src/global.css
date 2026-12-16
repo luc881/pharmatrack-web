@@ -383,23 +383,8 @@ button:focus-visible,
   transform: perspective(900px) rotateX(calc(var(--my, 0) * -9deg)) rotateY(calc(var(--mx, 0) * 11deg));
   transition: transform 700ms var(--od-ease);
 }
-.od-glare::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background: radial-gradient(circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%), rgba(255, 255, 255, 0.34), transparent 55%);
-  opacity: 0;
-  transition: opacity 450ms ease;
-}
-@media (hover: hover) {
-  [data-fx]:hover .od-glare::after,
-  .od-glare[data-fx]:hover::after { opacity: 1; }
-}
-
 /* Variante marcada para fotos de tarjeta (productos, artículos): más giro,
-   un pequeño acercamiento y brillo más intenso, sin cambiar de color. Va con
+   un pequeño acercamiento, sin destello (se sentía barato). Va con
    `data-fx` en la propia foto para que el giro use todo su recorrido. */
 .od-tilt-lg {
   /* --od-tilt-k multiplica el giro y --od-tilt-s es el acercamiento: las
@@ -409,9 +394,6 @@ button:focus-visible,
 }
 @media (hover: hover) {
   .od-tilt-lg[data-fx]:hover { scale: var(--od-tilt-s, 1.04); }
-}
-.od-tilt-lg.od-glare::after {
-  background: radial-gradient(circle at calc(var(--px, 0.5) * 100%) calc(var(--py, 0.5) * 100%), rgba(255, 255, 255, 0.5), transparent 60%);
 }
 
 /* Foco de luz dentro de una tarjeta (borde y fondo se encienden cerca del

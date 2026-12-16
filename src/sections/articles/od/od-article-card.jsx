@@ -45,7 +45,7 @@ export function OdArticleCard({ article, featured = false, ratio = '4 / 5' }) {
       }}
     >
       {/* portada: se inclina hacia el cursor con un brillo encima */}
-      <Box className="od-tilt-lg od-glare" data-fx sx={{ position: 'relative', overflow: 'hidden' }}>
+      <Box className="od-tilt-lg" data-fx sx={{ position: 'relative', overflow: 'hidden' }}>
         <OdImage src={article.cover_image} alt={article.title} label={article.title} ratio={featured ? '16 / 10' : ratio} radius={0} />
       </Box>
 
