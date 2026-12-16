@@ -35,7 +35,7 @@ export async function OdLayout({ children, homeMasthead = false, divider3d = tru
   const { media, ticker } = await getSiteSettings();
 
   return (
-    <Box sx={{ bgcolor: 'var(--color-bg)', color: 'var(--color-text)', overflowX: 'clip', pb: { xs: buyBar ? '138px' : '66px', md: 0 } }}>
+    <Box sx={{ bgcolor: 'var(--color-bg)', color: 'var(--color-text)', overflowX: 'clip', pb: { xs: buyBar ? '140px' : '66px', md: 0 } }}>
       {/* La barra flotante arranca oculta y aparece al bajar en todas las vistas.
           El pb del contenedor reserva 66px abajo en móvil por la barra de pestañas. */}
       <OdHeader revealOnScroll />
