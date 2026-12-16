@@ -22,6 +22,7 @@ import { useNavCategories } from 'src/layouts/nav-categories-context';
 import { useOffscreenPause } from 'src/layouts/od/use-offscreen-pause';
 
 import { OdCatalogCard } from 'src/sections/catalog/od/od-catalog-card';
+import { groupBySlug, listingsInGroup } from 'src/sections/catalog/utils';
 import { animalToCard, productToCard } from 'src/sections/catalog/od/od-catalog-view';
 
 import { OdFaq } from './od-faq';
@@ -60,7 +61,7 @@ const HD_MEDIA = '(min-width: 1440px), (min-width: 900px) and (min-resolution: 1
 
 const firstLine =(text) => (text ?? '').split('\n').filter(Boolean)[0] ?? '';
 
-export function OdHomeView({ species = [], products = [], articles = [], careSheets = [], media, ticker }) {
+export function OdHomeView({ species = [], groups = [], products = [], articles = [], careSheets = [], media, ticker }) {
   const categories = useNavCategories();
   const IMG = buildImg(media);
 
@@ -95,10 +96,12 @@ export function OdHomeView({ species = [], products = [], articles = [], careShe
   );
 
   // Índice de categorías: grupos del menú + insumos. Foto y conteo salen de
-  // los propios listados del grupo cuando los hay.
+  // los listados del grupo y de sus subgrupos (las especies cuelgan de
+  // Isópodos, no de Crustáceos).
   const catItems = [
     ...(categories ?? []).map((c, i) => {
-      const inGroup = species.filter((s) => s.species?.genus?.group?.name === c.title);
+      const group = groupBySlug(c.slug, groups);
+      const inGroup = group ? listingsInGroup(species, group, groups) : [];
       const available = inGroup.filter((s) => s.count > 0).length;
       const photo = inGroup.map((s) => s.photos?.[0] ?? s.taxonPhoto).find(Boolean);
       return {
