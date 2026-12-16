@@ -87,7 +87,9 @@ export function SiteSplash() {
         img.onerror = resolve;
         img.src = poster;
       });
-    const min = new Promise((resolve) => setTimeout(resolve, MIN_MS));
+    // MIN_MS desde que se abrió la página (la capa ya estaba desde el HTML),
+    // no desde que llegó el JS
+    const min = new Promise((resolve) => setTimeout(resolve, MIN_MS - performance.now()));
     Promise.all([document.fonts?.ready, loaded, posterReady, min]).then(() => {
       if (cancelled || !ref.current) return;
       ref.current.getAnimations({ subtree: true }).forEach((a) => {
