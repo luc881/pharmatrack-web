@@ -56,10 +56,23 @@ export function useThreeScene(build, opts) {
       // página ~1.5 s (libro de fichas). Se repite si llegan modelos nuevos o
       // la luz HDR (cambia los shaders de todo).
       let warmed = '';
-      let warming = false;
       let frames = 0;
+      let compiling = false;
+      const uploads = new Set();
+      let pumping = false;
+      const later = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 300 }) : setTimeout(fn, 16));
+      const pump = () => {
+        const [tex] = uploads;
+        if (!tex || disposed) {
+          pumping = false;
+          return;
+        }
+        uploads.delete(tex);
+        renderer.initTexture(tex);
+        later(pump);
+      };
       const warm = () => {
-        if (warming) return;
+        if (compiling) return;
         let meshes = 0;
         const textures = new Set();
         scene.traverse((o) => {
@@ -69,27 +82,18 @@ export function useThreeScene(build, opts) {
         });
         const key = `${meshes}:${textures.size}:${scene.environment?.uuid}:${scene.background?.uuid ?? scene.background}`;
         if (key === warmed) return;
-        warming = true;
         warmed = key;
-        const later = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn) : setTimeout(fn, 16));
-        renderer
-          .compileAsync(scene, camera)
-          .then(() => {
-            const list = [...textures];
-            const next = () => {
-              const tex = list.shift();
-              if (!tex || disposed) {
-                warming = false;
-                return;
-              }
-              renderer.initTexture(tex);
-              later(next);
-            };
-            later(next);
-          })
-          .catch(() => {
-            warming = false;
-          });
+        compiling = true;
+        const done = () => {
+          compiling = false;
+          // texturas aparte: subirlas no detiene la compilación de modelos que lleguen después
+          textures.forEach((t) => uploads.add(t));
+          if (!pumping) {
+            pumping = true;
+            later(pump);
+          }
+        };
+        renderer.compileAsync(scene, camera).then(done, done);
       };
 
       let raf = 0;
