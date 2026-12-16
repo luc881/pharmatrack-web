@@ -58,6 +58,7 @@ export function useThreeScene(build, opts) {
       let warmed = '';
       let frames = 0;
       let compiling = false;
+      let rt = null;
       const uploads = new Set();
       let pumping = false;
       const later = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 300 }) : setTimeout(fn, 16));
@@ -74,11 +75,15 @@ export function useThreeScene(build, opts) {
       const warm = () => {
         if (compiling) return;
         let meshes = 0;
+        let glass = false;
         const textures = new Set();
         scene.traverse((o) => {
           if (!o.isMesh) return;
           meshes += 1;
-          [].concat(o.material).forEach((m) => Object.values(m ?? {}).forEach((v) => v?.isTexture && textures.add(v)));
+          [].concat(o.material).forEach((m) => {
+            if (m?.transmission > 0) glass = true;
+            Object.values(m ?? {}).forEach((v) => v?.isTexture && textures.add(v));
+          });
         });
         const key = `${meshes}:${textures.size}:${scene.environment?.uuid}:${scene.background?.uuid ?? scene.background}`;
         if (key === warmed) return;
@@ -93,7 +98,16 @@ export function useThreeScene(build, opts) {
             later(pump);
           }
         };
-        renderer.compileAsync(scene, camera).then(done, done);
+        // con vidrio (transmission) three dibuja la escena otra vez a una textura
+        // sin tone mapping: son otros shaders, se preparan también
+        const jobs = [renderer.compileAsync(scene, camera)];
+        if (glass) {
+          rt ??= new THREE.WebGLRenderTarget(1, 1);
+          renderer.setRenderTarget(rt);
+          jobs.push(renderer.compileAsync(scene, camera));
+          renderer.setRenderTarget(null);
+        }
+        Promise.all(jobs).then(done, done);
       };
 
       let raf = 0;
@@ -132,6 +146,7 @@ export function useThreeScene(build, opts) {
           if (Array.isArray(mat)) mat.forEach((m) => m.dispose());
           else mat?.dispose?.();
         });
+        rt?.dispose();
         renderer.dispose();
         renderer.domElement.remove();
       };
