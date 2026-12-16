@@ -58,10 +58,16 @@ export function OdFaq({ mossTall }) {
   useOffscreenPause(marquee);
 
   return (
-    <OdPanel id="preguntas" className="od-grain" sx={{ pt: { xs: '56px', md: '72px' }, pb: { xs: '72px', md: '110px' } }}>
+    <OdPanel
+      id="preguntas"
+      className="od-grain"
+      // en celular sin grano: sobre negro liso casi no se veía y obligaba a
+      // mezclar la capa en cada fotograma de la cinta de nombres
+      sx={{ pt: { xs: '56px', md: '72px' }, pb: { xs: '72px', md: '110px' }, '@media not all and (hover: hover) and (pointer: fine)': { '&::after': { display: 'none' } } }}
+    >
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: -1, bgcolor: 'var(--od-noche)' }}>
         {flow && <OdFlowGradient colors={SALVIA} />}
-        <Box sx={{ position: 'absolute', inset: 0, backgroundImage: 'var(--od-noise)', backgroundSize: '140px', mixBlendMode: 'overlay', opacity: 0.85 }} />
+        <Box sx={{ position: 'absolute', inset: 0, backgroundImage: 'var(--od-noise)', backgroundSize: '140px', mixBlendMode: 'overlay', opacity: 0.85, '@media not all and (hover: hover) and (pointer: fine)': { display: 'none' } }} />
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3, px: { xs: '18px', md: 'var(--od-gutter)' }, pb: 2.75, fontSize: 15, color: 'var(--color-neutral-400)' }}>
         <Box component="span">Preguntas frecuentes</Box>

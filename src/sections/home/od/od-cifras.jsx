@@ -87,26 +87,33 @@ export function OdCifras() {
 
   useEffect(() => {
     if (prefersReducedMotion()) return undefined;
+    // En celular la marquesina es CSS (corre fuera del hilo principal, ver
+    // data-track) sin acelerar con el scroll, y las estrellas no giran
+    // (global.css): con GSAP recalculaba cada fotograma y trababa el celular
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     let dir = 1;
     let boost = 0;
     const ctx = gsap.context(() => {
-      // marquesina: bucle de -50% (dos copias) con timeScale según el scroll
-      const loop = gsap.to('[data-track]', { xPercent: -50, ease: 'none', duration: 70, repeat: -1 });
-      loop.totalTime(70 * 50); // margen para poder correr hacia atrás
-      ScrollTrigger.create({
-        trigger: root.current,
-        start: 'top bottom',
-        end: 'bottom top',
-        onUpdate: (self) => {
-          dir = self.direction;
-          boost = Math.min(Math.abs(self.getVelocity()) / 220, 10);
-        },
-      });
+      let loop = null;
       const tick = () => {
         boost *= 0.93;
         loop.timeScale(dir * (1 + boost));
       };
-      gsap.ticker.add(tick);
+      if (fine) {
+        // marquesina: bucle de -50% (dos copias) con timeScale según el scroll
+        loop = gsap.to('[data-track]', { xPercent: -50, ease: 'none', duration: 70, repeat: -1 });
+        loop.totalTime(70 * 50); // margen para poder correr hacia atrás
+        ScrollTrigger.create({
+          trigger: root.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          onUpdate: (self) => {
+            dir = self.direction;
+            boost = Math.min(Math.abs(self.getVelocity()) / 220, 10);
+          },
+        });
+        gsap.ticker.add(tick);
+      }
 
       // cifras: entran por columna
       gsap.utils.toArray('[data-stat]').forEach((col, i) => {
@@ -118,10 +125,11 @@ export function OdCifras() {
         tl.from(col.querySelector('[data-label]'), { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power3.out' }, 0.35);
       });
 
-      // Fuera de pantalla: bucle y tick en pausa, y data-offscreen pausa el
-      // giro de las estrellas (antes corrían siempre, 60 veces por segundo)
+      // Fuera de pantalla: data-offscreen pausa lo CSS (marquesina en celular,
+      // estrellas) y aquí se pausan el bucle y el tick de GSAP
       const io = new IntersectionObserver(([entry]) => {
         root.current?.toggleAttribute('data-offscreen', !entry.isIntersecting);
+        if (!loop) return;
         if (entry.isIntersecting) {
           loop.resume();
           gsap.ticker.add(tick);
@@ -153,6 +161,9 @@ export function OdCifras() {
             fontSize: { xs: 'clamp(28px, 8vw, 44px)', md: 'clamp(56px, 8.6vw, 150px)' },
             lineHeight: 1.06,
             letterSpacing: '-0.01em',
+            // en celular corre con CSS (en escritorio la mueve GSAP)
+            '@media not all and (hover: hover) and (pointer: fine)': { animation: 'odMarquee 70s linear infinite' },
+            '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
           }}
         >
           <Run />
