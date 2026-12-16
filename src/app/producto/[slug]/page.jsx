@@ -55,7 +55,7 @@ export default async function Page({ params }) {
   const site = await getSiteSettings();
 
   return (
-    <OdLayout hideTabBar>
+    <OdLayout buyBar>
       <OdProductDetailsView
         product={product}
         related={related}

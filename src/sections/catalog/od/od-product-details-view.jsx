@@ -213,20 +213,20 @@ export function OdProductDetailsView({ product, related = [], shippingEnabled = 
         </Box>
       )}
 
-      {/* Barra de "Añadir" fija en móvil (reemplaza la barra de pestañas en la ficha) */}
+      {/* Barra de "Añadir" fija en móvil, encima de la barra de pestañas (66px) */}
       <Box
         sx={{
           position: 'fixed',
           left: 0,
           right: 0,
-          bottom: 0,
+          bottom: 66,
           zIndex: 95,
           display: { xs: 'flex', md: 'none' },
           alignItems: 'center',
           gap: 1.75,
           px: 2,
           pt: 1.5,
-          pb: 'calc(12px + env(safe-area-inset-bottom))',
+          pb: 1.5,
           bgcolor: 'var(--color-bg)',
           borderTop: '1px solid var(--color-divider)',
           boxShadow: 'var(--shadow-md)',

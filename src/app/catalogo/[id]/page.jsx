@@ -164,7 +164,7 @@ export default async function Page({ params }) {
     };
 
     return (
-      <OdLayout hideTabBar>
+      <OdLayout buyBar>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}

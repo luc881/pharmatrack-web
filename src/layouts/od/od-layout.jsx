@@ -24,18 +24,18 @@ import { OdScrollSeal } from './od-scroll-seal';
 // masthead (home) o la barra estática OdTopbar (interiores).
 // `divider3d` muestra el divisor 3D (mesa de frascos) antes del pie; se apaga
 // en flujos utilitarios como el carrito.
-// `hideTabBar` oculta la barra inferior de pestañas en móvil (la ficha pone su
-// propia barra de "Añadir" en su lugar).
+// `buyBar`: la ficha pone su barra de "Añadir" encima de la de pestañas (móvil);
+// reserva abajo el alto de las dos.
 // `sideArt` es el ancho del contenido de la página: en pantallas ≥1920px lo
 // que sobra a los lados lleva curvas de nivel animadas. `false` lo apaga (el
 // home tiene sus notas al margen; el catálogo, las suyas).
-export async function OdLayout({ children, homeMasthead = false, divider3d = true, hideTabBar = false, sideArt = 1840 }) {
+export async function OdLayout({ children, homeMasthead = false, divider3d = true, buyBar = false, sideArt = 1840 }) {
   // Server component: pide la media aqui en vez de que cada pagina la herede.
   // El fetch se deduplica dentro del render y ya trae revalidate de 60 s.
   const { media, ticker } = await getSiteSettings();
 
   return (
-    <Box sx={{ bgcolor: 'var(--color-bg)', color: 'var(--color-text)', overflowX: 'clip', pb: { xs: '66px', md: 0 } }}>
+    <Box sx={{ bgcolor: 'var(--color-bg)', color: 'var(--color-text)', overflowX: 'clip', pb: { xs: buyBar ? '138px' : '66px', md: 0 } }}>
       {/* La barra flotante arranca oculta y aparece al bajar en todas las vistas.
           El pb del contenedor reserva 66px abajo en móvil por la barra de pestañas. */}
       <OdHeader revealOnScroll />
@@ -46,7 +46,7 @@ export async function OdLayout({ children, homeMasthead = false, divider3d = tru
       </Box>
       {!homeMasthead && divider3d && <OdDivider3d media={media} ticker={ticker} />}
       <OdFooter />
-      {!hideTabBar && <OdTabBar />}
+      <OdTabBar />
       <OdScrollSeal />
       <CloseCursor />
       <OdCursor />

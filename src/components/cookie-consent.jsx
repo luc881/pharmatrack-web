@@ -68,7 +68,7 @@ export function CookieConsent() {
           aria-label="Aviso de cookies"
           sx={{
             position: 'fixed',
-            zIndex: 80,
+            zIndex: 100,
             left: { xs: 12, md: 28 },
             right: { xs: 12, md: 'auto' },
             // en móvil, encima de la barra de pestañas (66px)
