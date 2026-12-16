@@ -53,8 +53,9 @@ export function useThreeScene(build, opts) {
       // Fuera de pantalla se prepara lo que el primer dibujo haría de golpe:
       // compilar los shaders (en paralelo, sin trabar) y subir las texturas de
       // a una en ratos libres. Antes el primer render al entrar congelaba la
-      // página ~1.5 s (libro de fichas). Se repite si llegan modelos nuevos.
-      let warmed = -1;
+      // página ~1.5 s (libro de fichas). Se repite si llegan modelos nuevos o
+      // la luz HDR (cambia los shaders de todo).
+      let warmed = '';
       let warming = false;
       let frames = 0;
       const warm = () => {
@@ -66,9 +67,10 @@ export function useThreeScene(build, opts) {
           meshes += 1;
           [].concat(o.material).forEach((m) => Object.values(m ?? {}).forEach((v) => v?.isTexture && textures.add(v)));
         });
-        if (meshes === warmed) return;
+        const key = `${meshes}:${textures.size}:${scene.environment?.uuid}:${scene.background?.uuid ?? scene.background}`;
+        if (key === warmed) return;
         warming = true;
-        warmed = meshes;
+        warmed = key;
         const later = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn) : setTimeout(fn, 16));
         renderer
           .compileAsync(scene, camera)
