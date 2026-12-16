@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Collapse from '@mui/material/Collapse';
@@ -8,6 +8,7 @@ import Collapse from '@mui/material/Collapse';
 import { CONFIG } from 'src/global-config';
 import { OdScene } from 'src/layouts/od/od-scene';
 import { OdPanel } from 'src/layouts/od/od-panel';
+import { OdFlowGradient } from 'src/layouts/od/od-flow-gradient';
 import { useSiteSettings } from 'src/layouts/site-settings-context';
 import { useOffscreenPause } from 'src/layouts/od/use-offscreen-pause';
 
@@ -38,8 +39,10 @@ const FAQS = [
 
 const NAMES = 'Preguntas frecuentes · ';
 
-// Fondo: negro de la marca con grano notorio (antes un flow animado en WebGL
-// que costaba rendimiento; y antes una foto con velo, poco profesional).
+// Fondo: en escritorio, flow animado «noche y salvia» (verdes apagados) con
+// grano notorio, elegido entre seis pruebas. En celular, negro de la marca con
+// grano: el flow es WebGL que no para y ahí se sentía lento.
+const SALVIA = ['#0e1311', '#161B19', '#1f3a33', '#3d6b5c', '#7fa08e'];
 
 export function OdFaq({ mossTall }) {
   const shipping = useSiteSettings()?.shipping_enabled !== false;
@@ -47,13 +50,17 @@ export function OdFaq({ mossTall }) {
 
   const [open, setOpen] = useState(0);
   const marquee = useRef(null);
+  // el flow solo se monta en escritorio (en celular ni se crea el WebGL)
+  const [flow, setFlow] = useState(false);
+  useEffect(() => {
+    setFlow(window.matchMedia('(min-width: 900px)').matches);
+  }, []);
   useOffscreenPause(marquee);
 
   return (
     <OdPanel id="preguntas" className="od-grain" sx={{ pt: { xs: '56px', md: '72px' }, pb: { xs: '72px', md: '110px' } }}>
-      {/* fondo negro de la marca con grano (antes, un degradado animado en
-          WebGL que corría sin parar, también en celular) */}
       <Box aria-hidden sx={{ position: 'absolute', inset: 0, zIndex: -1, bgcolor: 'var(--od-noche)' }}>
+        {flow && <OdFlowGradient colors={SALVIA} />}
         <Box sx={{ position: 'absolute', inset: 0, backgroundImage: 'var(--od-noise)', backgroundSize: '140px', mixBlendMode: 'overlay', opacity: 0.85 }} />
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 3, px: { xs: '18px', md: 'var(--od-gutter)' }, pb: 2.75, fontSize: 15, color: 'var(--color-neutral-400)' }}>
