@@ -39,7 +39,9 @@ async function exchangeForApiToken(idToken) {
 }
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
-  providers: [Google],
+  // select_account: Google siempre deja elegir la cuenta (con una sola cuenta
+  // en el teléfono entraba directo, sin preguntar)
+  providers: [Google({ authorization: { params: { prompt: 'select_account' } } })],
   // Errores y login caen en la misma página, que muestra el motivo
   pages: { signIn: '/cuenta', error: '/cuenta' },
   callbacks: {
