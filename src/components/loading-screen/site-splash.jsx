@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import { keyframes } from '@mui/material/styles';
@@ -12,7 +12,8 @@ import { keyframes } from '@mui/material/styles';
 // crece un poco, como si la página saliera de él.
 //
 //  - Todo es CSS con duraciones fijas: aunque el JS tarde o falle, la capa se
-//    llena y se va sola (el HTML llega del servidor con ella encima).
+//    llena y se va sola (el HTML llega del servidor con ella encima). El JS
+//    solo la apura cuando la página ya está lista (MIN_MS / HURRY).
 //  - El JS solo evita que se repita: una vez por sesión, y se desmonta al
 //    terminar la animación de salida.
 //  - Con "reducir movimiento" el anillo se sigue llenando (informa), pero sin
@@ -22,6 +23,11 @@ import { keyframes } from '@mui/material/styles';
 const KEY = 'splash-shown';
 const FILL_MS = 2400; // lo que tarda en llenarse el anillo
 const EXIT_MS = 700; // desvanecido final
+// Si la página queda lista antes, todo corre HURRY veces más rápido (pero no
+// antes de MIN_MS, para que el anillo se alcance a ver): ya no hace esperar de
+// más a quien tiene buena señal, y en la lenta dura lo mismo que antes.
+const MIN_MS = 1000;
+const HURRY = 3;
 
 // 2πr con r = 46 (viewBox de 100)
 const C = 2 * Math.PI * 46;
@@ -56,16 +62,48 @@ const show = keyframes`
 export function SiteSplash() {
   const [skip, setSkip] = useState(false);
   const [gone, setGone] = useState(false);
+  const ref = useRef(null);
 
   useEffect(() => {
-    if (sessionStorage.getItem(KEY)) setSkip(true);
-    else sessionStorage.setItem(KEY, '1');
+    if (sessionStorage.getItem(KEY)) {
+      setSkip(true);
+      return undefined;
+    }
+    sessionStorage.setItem(KEY, '1');
+
+    // «Lista» = letras cargadas, la página cargada (el video de la portada
+    // retrasa el load hasta su primer cuadro) y la foto de respaldo del video
+    let cancelled = false;
+    const loaded = new Promise((resolve) => {
+      if (document.readyState === 'complete') resolve();
+      else window.addEventListener('load', resolve, { once: true });
+    });
+    const poster = document.querySelector('[data-hero-video]')?.poster;
+    const posterReady =
+      poster &&
+      new Promise((resolve) => {
+        const img = new Image();
+        img.onload = resolve;
+        img.onerror = resolve;
+        img.src = poster;
+      });
+    const min = new Promise((resolve) => setTimeout(resolve, MIN_MS));
+    Promise.all([document.fonts?.ready, loaded, posterReady, min]).then(() => {
+      if (cancelled || !ref.current) return;
+      ref.current.getAnimations({ subtree: true }).forEach((a) => {
+        a.playbackRate = HURRY;
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   if (skip || gone) return null;
 
   return (
     <Box
+      ref={ref}
       aria-hidden
       onAnimationEnd={(e) => {
         // solo la animación de salida de la propia capa, no las de sus hijos

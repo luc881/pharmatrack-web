@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 
@@ -34,6 +34,13 @@ const outlineInk = {
 
 export function OdCierre({ ticker, media }) {
   const root = useRef(null);
+  // El video del cuadro solo en escritorio: en celular eran dos videos a la
+  // vez (con el de la portada); ahí queda el cuadro en negro deslavado
+  const [video, setVideo] = useState(false);
+
+  useEffect(() => {
+    setVideo(window.matchMedia('(min-width: 900px)').matches);
+  }, []);
 
   useEffect(() => {
     if (prefersReducedMotion() || !window.matchMedia('(min-width: 900px)').matches) return undefined;
@@ -83,12 +90,14 @@ export function OdCierre({ ticker, media }) {
             data-cuadro
             aria-hidden
             className="od-grain"
-            sx={{ order: { xs: -1, md: 0 }, flex: 'none', position: 'relative', overflow: 'hidden', width: { xs: 140, md: 'clamp(200px, 17vw, 320px)' }, aspectRatio: '1 / 1', bgcolor: 'var(--od-noche)' }}
+            sx={{ order: { xs: -1, md: 0 }, flex: 'none', position: 'relative', overflow: 'hidden', width: { xs: 140, md: 'clamp(200px, 17vw, 320px)' }, aspectRatio: '1 / 1', bgcolor: 'color-mix(in srgb, var(--od-noche) 82%, var(--od-papel))' }}
           >
-            <Box component="video" autoPlay muted loop playsInline poster={media?.hero_poster} sx={{ position: 'absolute', inset: 0, width: 1, height: 1, objectFit: 'cover', filter: 'brightness(0.5)' }}>
-              <source src={media?.hero_video_webm} type="video/webm" />
-              <source src={media?.hero_video_mp4} type="video/mp4" />
-            </Box>
+            {video && (
+              <Box component="video" autoPlay muted loop playsInline poster={media?.hero_poster} sx={{ position: 'absolute', inset: 0, width: 1, height: 1, objectFit: 'cover', filter: 'brightness(0.5)' }}>
+                <source src={media?.hero_video_webm} type="video/webm" />
+                <source src={media?.hero_video_mp4} type="video/mp4" />
+              </Box>
+            )}
           </Box>
           <Box component="span" data-der sx={wordSx}>
             de comprar?
