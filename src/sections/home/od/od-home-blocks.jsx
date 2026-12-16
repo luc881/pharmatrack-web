@@ -79,6 +79,14 @@ export function OdTrustBar() {
 
 export function OdCategoryIndex({ items }) {
   const preview = useRef(null);
+  // cuántas veces se ha pasado el cursor por cada fila: rota sus fotos
+  const turns = useRef({});
+  const coverOf = (c) => {
+    if (!c.photos?.length) return c.img;
+    const n = turns.current[c.href] ?? 0;
+    turns.current[c.href] = n + 1;
+    return c.photos[n % c.photos.length];
+  };
 
   return (
     <Box sx={{ borderBottom: '1px solid var(--color-divider)' }}>
@@ -93,7 +101,7 @@ export function OdCategoryIndex({ items }) {
             underline="none"
             data-fx
             data-row
-            onMouseEnter={(e) => preview.current?.show({ key: c.href, cover: c.img, kicker: c.meta, title: c.title }, e)}
+            onMouseEnter={(e) => preview.current?.show({ key: c.href, cover: coverOf(c), kicker: c.meta, title: c.title }, e)}
             onMouseLeave={() => preview.current?.hide()}
             sx={{
               ...rowFillSx,

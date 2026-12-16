@@ -102,12 +102,17 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
     ...(categories ?? []).map((c, i) => {
       const group = groupBySlug(c.slug, groups);
       const inGroup = group ? listingsInGroup(species, group, groups) : [];
-      const available = inGroup.filter((s) => s.count > 0).length;
-      const photo = inGroup.map((s) => s.photos?.[0] ?? s.taxonPhoto).find(Boolean);
+      const groupStock = inGroup.filter((s) => s.count > 0);
+      const available = groupStock.length;
+      // fotos para la vista previa: una distinta en cada hover, de lo
+      // disponible primero
+      const photoOf = (s) => s.photos?.[0] ?? s.taxonPhoto;
+      const photos = (groupStock.some(photoOf) ? groupStock : inGroup).map(photoOf).filter(Boolean);
       return {
         title: c.title,
         href: paths.catalogCategory(c.slug),
-        img: photo ?? CAT_IMAGES[i % CAT_IMAGES.length],
+        img: photos[0] ?? CAT_IMAGES[i % CAT_IMAGES.length],
+        photos,
         meta: available ? `${available} disponibles` : 'Ver especies',
       };
     }),

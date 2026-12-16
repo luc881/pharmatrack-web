@@ -25,7 +25,7 @@ export async function getAnimals(params = {}) {
 }
 
 // Antes 300s "porque la taxonomía cambia poco", pero ahora estos grupos
-// llevan las banderas de visible/menú/destacado que se ajustan a mano desde
+// llevan la bandera «Visible» que se ajusta a mano desde
 // el dashboard: esperar 5 minutos para ver el efecto es demasiado.
 export async function getGroups() {
   try {
@@ -37,7 +37,7 @@ export async function getGroups() {
   }
 }
 
-// Categorías del menú: raíces visibles y marcadas para la nav. Se resuelve en
+// Categorías del menú: los grupos raíz (el API solo manda los visibles). Se resuelve en
 // el servidor para que la barra salga correcta en el primer render — pedirlas
 // desde el navegador hacía que parpadeara con la lista de respaldo.
 export async function getNavCategories() {
@@ -47,7 +47,7 @@ export async function getNavCategories() {
   // vez de quedarse sin categorías.
   if (!groups.length) return null;
   return groups
-    .filter((g) => g.parent_id == null && g.show_in_nav !== false)
+    .filter((g) => g.parent_id == null)
     .map((g) => ({ title: g.name, slug: slugify(g.name) }));
 }
 
