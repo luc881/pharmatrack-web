@@ -82,13 +82,15 @@ export function OdFaq({ mossTall }) {
       </Box>
 
       <Box sx={{ display: 'grid', alignItems: 'stretch', px: { md: 'var(--od-gutter-extra)' }, gridTemplateColumns: { xs: '1fr', md: 'minmax(260px, 0.75fr) minmax(340px, 1.65fr)' } }}>
-        {/* Izquierda: escena del tronco + WhatsApp */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', p: { xs: '40px 18px 0', md: '62px 46px 0 40px' }, borderRight: { md: '1px solid rgba(238,236,230,0.14)' } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, fontSize: 15, color: 'var(--color-neutral-300)' }}>
+        {/* Izquierda: escena del tronco + WhatsApp. En celular la columna se
+            deshace (contents): la etiqueta queda arriba y «¿Te quedó una duda?»
+            baja después de las preguntas (order). */}
+        <Box sx={{ display: { xs: 'contents', md: 'flex' }, flexDirection: 'column', p: { md: '62px 46px 0 40px' }, borderRight: { md: '1px solid rgba(238,236,230,0.14)' } }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, p: { xs: '40px 18px 0', md: 0 }, fontSize: 15, color: 'var(--color-neutral-300)' }}>
             <Box component="span" sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: 'var(--color-neutral-500)' }} />
             Antes de tu primer ejemplar
           </Box>
-          <Box sx={{ mt: 'auto', pt: { xs: '40px', md: '80px' } }}>
+          <Box sx={{ order: { xs: 2, md: 0 }, mt: 'auto', p: { xs: '56px 18px 0', md: '80px 0 0' } }}>
             {/* El lienzo de la escena trae aire alrededor del tronco: ocupa la
                 columna más sus márgenes (40 px de cada lado) y se mide con ella,
                 así a media pantalla (ventanas divididas) el tronco se achica en
@@ -117,7 +119,7 @@ export function OdFaq({ mossTall }) {
         </Box>
 
         {/* Derecha: título + acordeón */}
-        <Box sx={{ p: { xs: '48px 18px 0', md: '62px 40px 0 46px' } }}>
+        <Box sx={{ order: { xs: 1, md: 0 }, p: { xs: '32px 18px 0', md: '62px 40px 0 46px' } }}>
           <Box component="h2" sx={{ m: 0, fontFamily: 'var(--font-heading)', fontWeight: 400, fontSize: 'clamp(34px, 4vw, 58px)', lineHeight: 1.08, color: 'var(--color-neutral-100)', maxWidth: '18ch', textWrap: 'pretty' }}>
             Esto es lo que conviene saber antes de tu primer ejemplar.
           </Box>
