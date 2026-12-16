@@ -142,8 +142,8 @@ export function OdCatalogCard({ card, horizontal = false }) {
             color: 'var(--color-neutral-900)',
             transform: 'translateY(calc((1 - var(--od-h, 0)) * 100%))',
             transition: 'transform 700ms var(--od-ease)',
-            // en móvil (sin hover) siempre visible
-            '@media (hover: none)': { transform: 'none' },
+            // en móvil (sin hover) no sale: tapaba la foto y la tarjeta entera ya es el enlace
+            '@media (hover: none)': { display: 'none' },
           }}
         >
           {card.addLabel}

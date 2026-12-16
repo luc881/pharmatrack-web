@@ -93,7 +93,9 @@ export const animalToCard = (i, isNew = false) => {
     soldOut,
     badge,
     badgeVariant: isNew || pct ? 'accent' : 'neutral',
-    addLabel: soldOut ? 'Avísame' : 'Añadir · 12–15 individuos',
+    // el formato real de venta (paquete de N, cepa, por pieza); antes decía
+    // «12–15 individuos» fijo en todos
+    addLabel: soldOut ? 'Avísame' : ['Añadir', saleFormatLabel(i.species)].filter(Boolean).join(' · '),
     price:
       i.minPrice == null
         ? 'Consultar'
