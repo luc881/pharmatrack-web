@@ -87,23 +87,32 @@ export function useThreeScene(build, opts) {
       };
     };
 
-    // `lazy`: no descarga ni arma nada hasta que el contenedor está a una
-    // pantalla y media de entrar (escenas pesadas, abajo en la página)
+    // `lazy`: no se arma con la carga de la página, sino en un rato libre
+    // después (o antes, si el contenedor ya está a pantalla y media). Antes
+    // solo al acercarse: armarlo congelaba el scroll justo ahí.
+    let idle = 0;
     if (opts.lazy) {
-      wait = new IntersectionObserver(
-        ([entry]) => {
-          if (!entry.isIntersecting) return;
-          wait.disconnect();
-          start();
-        },
-        { rootMargin: '150% 0px' }
-      );
+      let started = false;
+      const go = () => {
+        if (started || disposed) return;
+        started = true;
+        wait.disconnect();
+        start();
+      };
+      wait = new IntersectionObserver(([entry]) => entry.isIntersecting && go(), { rootMargin: '150% 0px' });
       wait.observe(el);
+      const later = () => {
+        idle = window.requestIdleCallback ? requestIdleCallback(go, { timeout: 6000 }) : setTimeout(go, 3000);
+      };
+      if (document.readyState === 'complete') later();
+      else window.addEventListener('load', later, { once: true });
     } else start();
 
     return () => {
       disposed = true;
       wait?.disconnect();
+      if (window.cancelIdleCallback) cancelIdleCallback(idle);
+      else clearTimeout(idle);
       cleanup();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

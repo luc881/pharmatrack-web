@@ -277,7 +277,7 @@ function Ventana({ items }) {
     const ctx = gsap.context(() => {
       gsap
         .timeline({ scrollTrigger: { trigger: root.current, start: 'top top', end: '+=170%', pin: true, scrub: 0.6, invalidateOnRefresh: true } })
-        .fromTo('[data-win]', { clipPath: () => archClosed(root.current) }, { clipPath: OPEN, duration: 0.55, ease: 'power2.inOut' }, 0)
+        .fromTo('[data-win]', { clipPath: () => (root.current ? archClosed(root.current) : OPEN) }, { clipPath: OPEN, duration: 0.55, ease: 'power2.inOut' }, 0)
         .fromTo(libroState, BOOK_CLOSED, { ...BOOK_OPEN, duration: 0.6, ease: 'power2.inOut' }, 0.05)
         .to('[data-word="0"]', { xPercent: -70, autoAlpha: 0, duration: 0.4, ease: 'power1.in' }, 0.05)
         .to('[data-word="1"]', { xPercent: 70, autoAlpha: 0, duration: 0.4, ease: 'power1.in' }, 0.05)

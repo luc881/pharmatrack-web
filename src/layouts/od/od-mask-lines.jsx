@@ -29,7 +29,9 @@ export function MaskLines({ children, delay = 0 }) {
             ease: 'expo.out',
             stagger: 0.09,
             delay,
-            scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true },
+            // sin once: un trigger once que ya pasó se mata a sí mismo durante el
+            // refresh de ScrollTrigger y GSAP truena al recargar a media página
+            scrollTrigger: { trigger: ref.current, start: 'top 88%', toggleActions: 'play none none none' },
           }),
       });
     }, ref);

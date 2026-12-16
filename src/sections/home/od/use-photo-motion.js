@@ -19,7 +19,7 @@ export function usePhotoMotion() {
     if (prefersReducedMotion()) return undefined;
     const ctx = gsap.context(() => {
       gsap.utils.toArray('[data-shutter]').forEach((frame) => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: frame, start: 'top 85%', once: true } });
+        const tl = gsap.timeline({ scrollTrigger: { trigger: frame, start: 'top 85%', toggleActions: 'play none none none' } });
         tl.fromTo(frame, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut' });
         const img = frame.querySelector('img');
         if (img) tl.fromTo(img, { scale: 1.3 }, { scale: 1, duration: 1.8, ease: 'expo.out', clearProps: 'transform' }, 0);

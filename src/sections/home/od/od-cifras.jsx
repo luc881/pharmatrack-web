@@ -117,7 +117,7 @@ export function OdCifras() {
 
       // cifras: entran por columna
       gsap.utils.toArray('[data-stat]').forEach((col, i) => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: root.current.querySelector('[data-stats]'), start: 'top 82%', once: true }, delay: i * 0.12 });
+        const tl = gsap.timeline({ scrollTrigger: { trigger: root.current.querySelector('[data-stats]'), start: 'top 82%', toggleActions: 'play none none none' }, delay: i * 0.12 });
         const reels = col.querySelectorAll('[data-reel]');
         if (reels.length) tl.from(reels, { y: 0, duration: 2.4, ease: 'power3.inOut', stagger: 0.15 }, 0);
         const chars = col.querySelectorAll('[data-ch]');
