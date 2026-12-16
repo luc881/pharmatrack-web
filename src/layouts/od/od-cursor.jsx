@@ -96,6 +96,8 @@ export function OdCursor() {
         pointerEvents: 'none',
         opacity: 0,
         transition: 'opacity 200ms ease',
+        // táctil: sin punto (aun invisible, su mezcla se recalculaba en cada scroll)
+        '@media not all and (hover: hover) and (pointer: fine)': { display: 'none' },
       }}
     />
   );

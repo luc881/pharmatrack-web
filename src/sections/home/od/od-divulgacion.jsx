@@ -212,6 +212,8 @@ function Nota({ article, open, onToggle, last }) {
           bgcolor: 'var(--color-neutral-200)',
           height: open ? { xs: 'auto', md: 'clamp(280px, 26vw, 460px)' } : { xs: 72, md: 88 },
           aspectRatio: open ? { xs: '16 / 10', md: 'auto' } : 'auto',
+          // táctil: sin grano en las portadas (casi no se veía)
+          '@media not all and (hover: hover) and (pointer: fine)': { '&::after': { display: 'none' } },
         }}
       >
         {/* OdImage: si la portada no carga, queda el placeholder de la marca */}
