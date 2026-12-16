@@ -30,13 +30,23 @@ export function AccountButton({ sx, fullWidth, ...other }) {
         fullWidth={fullWidth}
         onClick={() => signIn('google')}
         aria-label="Entrar con Google"
-        startIcon={<Iconify icon="logos:google-icon" width={16} />}
-        // En móvil solo el ícono de Google (el texto "Entrar" ocupaba mucho y
-        // encimaba la marca); en sm+ vuelve el texto.
+        startIcon={
+          fullWidth ? (
+            <Iconify icon="logos:google-icon" width={16} />
+          ) : (
+            <>
+              {/* móvil: ícono de persona (la G sola no se leía como «Mi cuenta») */}
+              <Iconify icon="solar:user-circle-bold" width={26} sx={{ display: { xs: 'block', sm: 'none' } }} />
+              <Iconify icon="logos:google-icon" width={16} sx={{ display: { xs: 'none', sm: 'block' } }} />
+            </>
+          )
+        }
+        // En móvil solo el ícono, sin recuadro (el texto "Entrar" ocupaba mucho
+        // y encimaba la marca); en sm+ vuelve el texto.
         sx={[
           fullWidth
             ? {}
-            : { minWidth: 0, px: { xs: 1, sm: 2 }, '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } },
+            : { minWidth: 0, px: { xs: 1, sm: 2 }, borderColor: { xs: 'transparent', sm: undefined }, '& .MuiButton-startIcon': { mr: { xs: 0, sm: 1 } } },
           ...(Array.isArray(sx) ? sx : [sx]),
         ]}
         {...other}

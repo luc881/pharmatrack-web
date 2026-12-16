@@ -84,7 +84,17 @@ export function OdHeader({ revealOnScroll = false }) {
   const [revealed, setRevealed] = useState(!revealOnScroll);
   useEffect(() => {
     if (!revealOnScroll) return undefined;
-    const onScroll = () => setRevealed(window.scrollY > 320);
+    // móvil: solo al subir (al bajar se esconde y deja la pantalla libre)
+    const mobile = window.matchMedia('(max-width: 899.95px)');
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!mobile.matches) setRevealed(y > 320);
+      else if (y <= 320) setRevealed(false);
+      else if (y < last - 6) setRevealed(true);
+      else if (y > last + 6) setRevealed(false);
+      if (Math.abs(y - last) > 6) last = y;
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -120,11 +130,9 @@ export function OdHeader({ revealOnScroll = false }) {
       {/* fija arriba al bajar: barra plana a todo lo ancho (sin píldora ni cinta) */}
       <Box
         sx={{
-          // Oculta en movil: ahi esta barra solo repetia lo que ya dan la barra
-          // estatica de arriba y la de pestanas de abajo, y al ser fixed
-          // obligaba a cualquier barra pegajosa de la pagina a esquivarla.
+          // Móvil (2026-12): aparece solo al subir, translúcida con desenfoque,
+          // para tener el ☰ y la cuenta sin volver hasta arriba.
           // En escritorio sigue igual: es la navegacion principal al hacer scroll.
-          display: { xs: 'none', md: 'block' },
           position: 'fixed',
           top: 0,
           left: 0,
@@ -135,7 +143,9 @@ export function OdHeader({ revealOnScroll = false }) {
           pointerEvents: revealed ? 'auto' : 'none',
           // toma el color de la sección que tiene debajo (ver useNavTheme)
           '--od-nav-bd': nt.bd,
-          bgcolor: nt.bg,
+          bgcolor: { xs: onDark ? 'rgba(238,236,230,0.72)' : 'rgba(22,27,25,0.66)', md: nt.bg },
+          backdropFilter: { xs: 'blur(14px) saturate(1.3)', md: 'none' },
+          WebkitBackdropFilter: { xs: 'blur(14px) saturate(1.3)', md: 'none' },
           color: nt.fg,
           borderBottom: '1px solid',
           borderColor: nt.bd,

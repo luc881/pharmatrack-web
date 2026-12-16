@@ -1,14 +1,19 @@
 'use client';
 
+import { useBoolean } from 'minimal-shared/hooks';
+
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
 
+import { SearchDialog } from 'src/layouts/components/search-dialog';
+import { useNavCategories } from 'src/layouts/nav-categories-context';
 import { AccountButton } from 'src/layouts/components/account-button';
 
 import { siteNav } from './od-nav';
+import { OdMegaMenu } from './od-mega-menu';
 import { useSiteSettings } from '../site-settings-context';
 
 // ----------------------------------------------------------------------
@@ -36,26 +41,42 @@ const navLinkSx = {
 
 export function OdMasthead() {
   const NAV = navFor(useSiteSettings()?.shipping_enabled !== false);
+  const menu = useBoolean();
+  const search = useBoolean();
+  const categories = useNavCategories();
   return (
+    <>
     <Box component="header" sx={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 3, px: { xs: '18px', md: 'var(--od-gutter)' }, pt: '18px', color: 'var(--od-papel)' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: { xs: 1.5, md: 3 }, flexWrap: 'nowrap' }}>
+        {/* móvil: ☰ (el mismo menú de las demás páginas) en vez de la tira de
+            enlaces que había que deslizar y nadie encontraba */}
+        <Box
+          component="button"
+          type="button"
+          onClick={menu.onTrue}
+          aria-label="Abrir menú"
+          sx={{ display: { xs: 'flex', md: 'none' }, flexDirection: 'column', justifyContent: 'center', gap: '5px', width: 44, height: 44, p: '0 12px', border: 0, bgcolor: 'transparent', color: 'inherit', cursor: 'pointer' }}
+        >
+          <Box sx={{ height: '1.5px', bgcolor: 'currentColor' }} />
+          <Box sx={{ height: '1.5px', bgcolor: 'currentColor' }} />
+          <Box sx={{ height: '1.5px', bgcolor: 'currentColor' }} />
+        </Box>
         <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0, gap: { xs: 2.5, md: '34px' } }}>
           <Box
             component={RouterLink}
             href={paths.root}
             aria-label="Opuntia Den — inicio"
-            sx={{ display: 'inline-flex', width: 34, height: 34, flexShrink: 0 }}
+            // móvil: el sello al centro
+            sx={{ display: 'inline-flex', width: { xs: 40, md: 34 }, height: { xs: 40, md: 34 }, flexShrink: 0, position: { xs: 'absolute', md: 'static' }, left: '50%', transform: { xs: 'translateX(-50%)', md: 'none' } }}
           >
             {/* Isotipo de marca: BRAND.md lo pide para espacios menores a 64 px */}
             <Box component="img" src="/brand/assets/logo/isotipo-oscuro.svg" alt="" sx={{ width: 1, height: 1 }} />
           </Box>
-          {/* En movil los cinco enlaces se envolvian en dos renglones y se
-              encimaban con el logo. Aqui corren en una sola linea que se
-              desliza, con el borde desvanecido para que se note que hay mas. */}
+          {/* Enlaces solo en escritorio (en móvil van en el ☰) */}
           <Box
             component="nav"
             sx={{
-              display: 'flex',
+              display: { xs: 'none', md: 'flex' },
               gap: { xs: 2, md: '14px', lg: '26px', xl: '30px' },
               flexWrap: 'nowrap',
               minWidth: 0,
@@ -102,5 +123,16 @@ export function OdMasthead() {
       </Box>
 
     </Box>
+    <OdMegaMenu
+      open={menu.value}
+      onClose={menu.onFalse}
+      onSearch={() => {
+        menu.onFalse();
+        search.onTrue();
+      }}
+      categories={categories}
+    />
+    <SearchDialog open={search.value} onClose={search.onFalse} />
+    </>
   );
 }

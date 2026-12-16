@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
+import Portal from '@mui/material/Portal';
 
 import { paths } from 'src/routes/paths';
 import { RouterLink } from 'src/routes/components';
@@ -213,7 +214,9 @@ export function OdProductDetailsView({ product, related = [], shippingEnabled = 
         </Box>
       )}
 
-      {/* Barra de "Añadir" fija en móvil, encima de la barra de pestañas (66px) */}
+      {/* Barra de "Añadir" fija en móvil, encima de la barra de pestañas (66px).
+          En portal: dentro de <main> (isolation) el pie se pintaba encima */}
+      <Portal>
       <Box
         sx={{
           position: 'fixed',
@@ -248,6 +251,7 @@ export function OdProductDetailsView({ product, related = [], shippingEnabled = 
           {soldOut ? 'Agotado' : added ? 'Agregado' : 'Añadir'}
         </Box>
       </Box>
+      </Portal>
     </>
   );
 }
