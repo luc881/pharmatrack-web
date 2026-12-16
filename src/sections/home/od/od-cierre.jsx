@@ -34,13 +34,15 @@ const outlineInk = {
 
 export function OdCierre({ ticker, media }) {
   const root = useRef(null);
-  // El video del cuadro solo en escritorio: en celular eran dos videos a la
-  // vez (con el de la portada); ahí queda el cuadro en negro deslavado
-  const [video, setVideo] = useState(false);
+  // En celular el cuadro mide 140 px: ahí pide a Cloudinary el mismo video a
+  // 320 px (~90 KB) en vez del de la portada. Se decide al montar para no
+  // cambiar las fuentes de un video que ya empezó.
+  const [video, setVideo] = useState(null);
 
   useEffect(() => {
-    setVideo(window.matchMedia('(min-width: 900px)').matches);
+    setVideo(window.matchMedia('(min-width: 900px)').matches ? 'full' : 'small');
   }, []);
+  const src = (url) => (video === 'small' ? url?.replace('/video/upload/', '/video/upload/w_320,q_auto/') : url);
 
   useEffect(() => {
     if (prefersReducedMotion() || !window.matchMedia('(min-width: 900px)').matches) return undefined;
@@ -90,12 +92,12 @@ export function OdCierre({ ticker, media }) {
             data-cuadro
             aria-hidden
             className="od-grain"
-            sx={{ order: { xs: -1, md: 0 }, flex: 'none', position: 'relative', overflow: 'hidden', width: { xs: 140, md: 'clamp(200px, 17vw, 320px)' }, aspectRatio: '1 / 1', bgcolor: 'color-mix(in srgb, var(--od-noche) 82%, var(--od-papel))' }}
+            sx={{ order: { xs: -1, md: 0 }, flex: 'none', position: 'relative', overflow: 'hidden', width: { xs: 140, md: 'clamp(200px, 17vw, 320px)' }, aspectRatio: '1 / 1', bgcolor: 'var(--od-noche)' }}
           >
             {video && (
               <Box component="video" autoPlay muted loop playsInline poster={media?.hero_poster} sx={{ position: 'absolute', inset: 0, width: 1, height: 1, objectFit: 'cover', filter: 'brightness(0.5)' }}>
-                <source src={media?.hero_video_webm} type="video/webm" />
-                <source src={media?.hero_video_mp4} type="video/mp4" />
+                <source src={src(media?.hero_video_webm)} type="video/webm" />
+                <source src={src(media?.hero_video_mp4)} type="video/mp4" />
               </Box>
             )}
           </Box>
