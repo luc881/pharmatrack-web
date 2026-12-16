@@ -17,8 +17,9 @@ import { useCart } from 'src/sections/catalog/use-cart';
 import { useNavTheme } from './use-nav-theme';
 
 // ----------------------------------------------------------------------
-// Barra inferior de 5 pestañas (solo móvil): Inicio · Catálogo · Buscar ·
-// Favoritos · Carrito. "Buscar" abre el mismo diálogo de búsqueda del header.
+// Barra inferior de 5 pestañas (solo móvil): Catálogo · Buscar · Fichas ·
+// Artículos · Cotización (2026-12: fichas y artículos no se encontraban; al
+// inicio lleva el logo y Favoritos sigue en el menú). "Buscar" abre el mismo diálogo de búsqueda del header.
 // El layout reserva 66px abajo en móvil para que no tape el contenido.
 //
 //  - Borde superior con la cinta de rayitas de la marca (.od-ticks).
@@ -30,10 +31,10 @@ import { useNavTheme } from './use-nav-theme';
 // ----------------------------------------------------------------------
 
 const TABS = [
-  { key: 'home', label: 'Inicio', href: paths.root, icon: 'solar:home-2-bold-duotone', iconOn: 'solar:home-2-bold' },
   { key: 'catalog', label: 'Catálogo', href: paths.catalog, icon: 'solar:widget-2-bold-duotone', iconOn: 'solar:widget-2-bold' },
   { key: 'search', label: 'Buscar', icon: 'solar:magnifer-bold-duotone' },
-  { key: 'favorites', label: 'Favoritos', href: paths.favorites, icon: 'solar:heart-bold-duotone', iconOn: 'solar:heart-bold' },
+  { key: 'care', label: 'Fichas', href: paths.careSheets, icon: 'solar:notebook-bold-duotone', iconOn: 'solar:notebook-bold' },
+  { key: 'articles', label: 'Artículos', href: paths.articles, icon: 'solar:file-text-bold-duotone', iconOn: 'solar:file-text-bold' },
   { key: 'cart', label: 'Cotización', href: paths.cart, icon: 'solar:cart-plus-bold-duotone', iconOn: 'solar:cart-plus-bold' },
 ];
 
