@@ -7,7 +7,7 @@ import { useState, useEffect, useContext, createContext, useSyncExternalStore } 
 // página termina de cargar (mientras se ve el loader y la portada, cuando la
 // red ya no hace nada) en vez de esperar a que llegues a ellas: al bajar ya
 // están, sin que aparezcan de golpe. Solo dentro de <WarmImages> (el home): en
-// el catálogo serían cientos. Nunca con «ahorro de datos» ni en 2G.
+// el catálogo serían cientos. Solo en computadora; nunca con «ahorro de datos» ni en 2G.
 // ----------------------------------------------------------------------
 
 const WarmContext = createContext(false);
@@ -25,6 +25,10 @@ function start() {
   started = true;
   const connection = navigator.connection;
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return;
+  // En celular no: pedir y decodificar ~30 fotos de golpe compite con el video
+  // de la portada y traba el scroll. Ahí basta el lazy del navegador (pide la
+  // foto 1-3 pantallas antes) más el desvanecido de OdImage.
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const ready = () => {
     idle = true;
     listeners.forEach((notify) => notify());

@@ -24,12 +24,17 @@ export function OdImage({ src, alt = '', label = '', ratio = '1 / 1', radius = 1
   // si la foto no carga (enlace roto, servicio caído) se ve el placeholder de
   // la marca en vez del texto alternativo del navegador
   const [failed, setFailed] = useState(null);
+  // La foto que aún no llega se desvanece al llegar en vez de aparecer de
+  // golpe. Del servidor sale visible: ocultarla antes de hidratar retrasaría
+  // la primera foto de la pantalla.
+  const [pending, setPending] = useState(false);
   const imgRef = useRef(null);
   const loading = useImageLoading(imgRef);
   useEffect(() => {
     // pudo fallar antes de hidratar: onError ya no se dispara
     const img = imgRef.current;
     if (img?.complete && !img.naturalWidth) setFailed(src);
+    else if (img && !img.complete) setPending(true);
   }, [src]);
   const showPhoto = src && failed !== src;
 
@@ -57,8 +62,9 @@ export function OdImage({ src, alt = '', label = '', ratio = '1 / 1', radius = 1
             src={cdnImage(src, width)}
             alt={alt}
             loading={loading}
+            onLoad={() => setPending(false)}
             onError={() => setFailed(src)}
-            sx={{ width: 1, height: 1, display: 'block', objectFit: 'cover' }}
+            sx={{ width: 1, height: 1, display: 'block', objectFit: 'cover', opacity: pending ? 0 : 1, transition: 'opacity 300ms ease' }}
           />
         ) : (
           // Sin foto: el favicon claro de la marca en grande, para que el hueco
