@@ -19,6 +19,7 @@ import { WarmImages } from 'src/layouts/od/od-warm-images';
 import { OdSmoothScroll } from 'src/layouts/od/od-smooth-scroll';
 import { gsap, prefersReducedMotion } from 'src/layouts/od/od-gsap';
 import { useNavCategories } from 'src/layouts/nav-categories-context';
+import { useOffscreenPause } from 'src/layouts/od/use-offscreen-pause';
 
 import { OdCatalogCard } from 'src/sections/catalog/od/od-catalog-card';
 import { animalToCard, productToCard } from 'src/sections/catalog/od/od-catalog-view';
@@ -120,11 +121,26 @@ export function OdHomeView({ species = [], products = [], articles = [], careShe
   const heroRef = useRef(null);
   const grainRef = useRef(null);
   useHeroIntro(heroRef);
+  const grainTween = useRef(null);
   useEffect(() => {
-    if (prefersReducedMotion()) return undefined;
+    // En celular el grano queda quieto: en pantalla chica el temblor casi no
+    // se ve y era un tween que corría 11 veces por segundo
+    if (prefersReducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
     const tween = gsap.to(grainRef.current, { x: 'random(-50, 50)', y: 'random(-50, 50)', duration: 0.09, ease: 'steps(1)', repeat: -1, repeatRefresh: true });
+    grainTween.current = tween;
     return () => tween.kill();
   }, []);
+  // Al bajar, la portada deja de trabajar: video y temblor en pausa
+  useOffscreenPause(heroRef, (hidden) => {
+    const v = heroRef.current?.querySelector('[data-hero-video]');
+    if (hidden) {
+      v?.pause();
+      grainTween.current?.pause();
+    } else {
+      v?.play().catch(() => {});
+      grainTween.current?.resume();
+    }
+  });
   usePhotoMotion();
 
   return (

@@ -118,7 +118,24 @@ export function OdCifras() {
         tl.from(col.querySelector('[data-label]'), { autoAlpha: 0, y: 18, duration: 0.9, ease: 'power3.out' }, 0.35);
       });
 
-      return () => gsap.ticker.remove(tick);
+      // Fuera de pantalla: bucle y tick en pausa, y data-offscreen pausa el
+      // giro de las estrellas (antes corrían siempre, 60 veces por segundo)
+      const io = new IntersectionObserver(([entry]) => {
+        root.current?.toggleAttribute('data-offscreen', !entry.isIntersecting);
+        if (entry.isIntersecting) {
+          loop.resume();
+          gsap.ticker.add(tick);
+        } else {
+          loop.pause();
+          gsap.ticker.remove(tick);
+        }
+      });
+      io.observe(root.current);
+
+      return () => {
+        io.disconnect();
+        gsap.ticker.remove(tick);
+      };
     }, root);
     return () => ctx.revert();
   }, []);

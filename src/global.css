@@ -257,6 +257,11 @@ input[type='number']::-webkit-inner-spin-button {
   :is(.od-starrule, .od-orn-host):hover .od-star { scale: 1.35; rotate: 90deg; }
 }
 
+/* Fuera de pantalla no se anima nada (useOffscreenPause): las cintas y las
+   estrellas seguían corriendo y tenían al celular ocupado todo el tiempo */
+[data-offscreen],
+[data-offscreen] * { animation-play-state: paused !important; }
+
 /* Destellos de las marquesinas que giran despacio */
 .od-star-spin { animation: odSpin 10s linear infinite; }
 

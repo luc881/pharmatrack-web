@@ -10,6 +10,7 @@ import { CONFIG } from 'src/global-config';
 import { Pill } from 'src/layouts/od/od-ui';
 import { OdTicker } from 'src/layouts/od/od-ticker';
 import { gsap, prefersReducedMotion } from 'src/layouts/od/od-gsap';
+import { useOffscreenPause } from 'src/layouts/od/use-offscreen-pause';
 
 // ----------------------------------------------------------------------
 // Cierre del home (2026-11-01, claro y sin degradado). «Desfile» como en
@@ -38,6 +39,12 @@ export function OdCierre({ ticker, media }) {
   // 320 px (~90 KB) en vez del de la portada. Se decide al montar para no
   // cambiar las fuentes de un video que ya empezó.
   const [video, setVideo] = useState(null);
+  const cuadro = useRef(null);
+  useOffscreenPause(cuadro, (hidden) => {
+    const v = cuadro.current?.querySelector('video');
+    if (hidden) v?.pause();
+    else v?.play().catch(() => {});
+  });
 
   useEffect(() => {
     setVideo(window.matchMedia('(min-width: 900px)').matches ? 'full' : 'small');
@@ -89,6 +96,7 @@ export function OdCierre({ ticker, media }) {
             ¿Dudas antes
           </Box>
           <Box
+            ref={cuadro}
             data-cuadro
             aria-hidden
             className="od-grain"

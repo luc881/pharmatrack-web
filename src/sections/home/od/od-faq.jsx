@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Collapse from '@mui/material/Collapse';
@@ -9,6 +9,7 @@ import { CONFIG } from 'src/global-config';
 import { OdScene } from 'src/layouts/od/od-scene';
 import { OdPanel } from 'src/layouts/od/od-panel';
 import { useSiteSettings } from 'src/layouts/site-settings-context';
+import { useOffscreenPause } from 'src/layouts/od/use-offscreen-pause';
 
 // ----------------------------------------------------------------------
 // Preguntas frecuentes (sección del home, ancla #preguntas). Fondo terracota,
@@ -45,6 +46,8 @@ export function OdFaq({ mossTall }) {
   const faqs = [shipping ? DELIVERY : PICKUP_ONLY, ...FAQS];
 
   const [open, setOpen] = useState(0);
+  const marquee = useRef(null);
+  useOffscreenPause(marquee);
 
   return (
     <OdPanel id="preguntas" className="od-grain" sx={{ pt: { xs: '56px', md: '72px' }, pb: { xs: '72px', md: '110px' } }}>
@@ -58,7 +61,7 @@ export function OdFaq({ mossTall }) {
         <Box component="span" sx={{ fontVariantNumeric: 'tabular-nums' }}>06 respuestas</Box>
       </Box>
 
-      <Box sx={{ py: 3.25, borderTop: '1px solid rgba(238,236,230,0.18)', borderBottom: '1px solid rgba(238,236,230,0.18)', overflow: 'hidden' }}>
+      <Box ref={marquee} sx={{ py: 3.25, borderTop: '1px solid rgba(238,236,230,0.18)', borderBottom: '1px solid rgba(238,236,230,0.18)', overflow: 'hidden' }}>
         <Box className="od-marquee" sx={{ display: 'flex', width: 'max-content', whiteSpace: 'nowrap', fontFamily: 'var(--font-heading)', fontSize: { xs: 'clamp(24px, 7vw, 40px)', md: 'clamp(46px, 7.6vw, 118px)' }, lineHeight: 1.06, letterSpacing: '-0.01em', textTransform: 'uppercase', color: 'var(--color-neutral-100)', animation: 'odMarqueeR 70s linear infinite' }}>
           <Box component="span">{NAMES.repeat(6)}</Box>
           <Box component="span">{NAMES.repeat(6)}</Box>
