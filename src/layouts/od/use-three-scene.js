@@ -50,11 +50,55 @@ export function useThreeScene(build, opts) {
       const step = build(THREE, { scene, camera, width, height, renderer });
       setMounted(true);
 
+      // Fuera de pantalla se prepara lo que el primer dibujo haría de golpe:
+      // compilar los shaders (en paralelo, sin trabar) y subir las texturas de
+      // a una en ratos libres. Antes el primer render al entrar congelaba la
+      // página ~1.5 s (libro de fichas). Se repite si llegan modelos nuevos.
+      let warmed = -1;
+      let warming = false;
+      let frames = 0;
+      const warm = () => {
+        if (warming) return;
+        let meshes = 0;
+        const textures = new Set();
+        scene.traverse((o) => {
+          if (!o.isMesh) return;
+          meshes += 1;
+          [].concat(o.material).forEach((m) => Object.values(m ?? {}).forEach((v) => v?.isTexture && textures.add(v)));
+        });
+        if (meshes === warmed) return;
+        warming = true;
+        warmed = meshes;
+        const later = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn) : setTimeout(fn, 16));
+        renderer
+          .compileAsync(scene, camera)
+          .then(() => {
+            const list = [...textures];
+            const next = () => {
+              const tex = list.shift();
+              if (!tex || disposed) {
+                warming = false;
+                return;
+              }
+              renderer.initTexture(tex);
+              later(next);
+            };
+            later(next);
+          })
+          .catch(() => {
+            warming = false;
+          });
+      };
+
       let raf = 0;
       let visible = true;
       const tick = (t) => {
         raf = requestAnimationFrame(tick);
-        if (!visible) return;
+        if (!visible) {
+          frames += 1;
+          if (frames % 30 === 0) warm();
+          return;
+        }
         step(t);
         renderer.render(scene, camera);
       };
