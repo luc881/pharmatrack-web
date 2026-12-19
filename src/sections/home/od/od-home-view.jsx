@@ -10,6 +10,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { Pill } from 'src/layouts/od/od-ui';
 import { FOTOS } from 'src/lib/fotos-ambiente';
+import { OdSnow } from 'src/layouts/od/od-snow';
 import { OdScene } from 'src/layouts/od/od-scene';
 import { OdReveal } from 'src/layouts/od/od-motion';
 import { OdInkText } from 'src/layouts/od/od-ink-text';
@@ -61,7 +62,9 @@ const HD_MEDIA = '(min-width: 1440px), (min-width: 900px) and (min-resolution: 1
 
 const firstLine =(text) => (text ?? '').split('\n').filter(Boolean)[0] ?? '';
 
-export function OdHomeView({ species = [], groups = [], products = [], articles = [], careSheets = [], media, ticker }) {
+// `festive` (temporada navideña): nieve en la portada y saludo. 'pagina' = la
+// nieve de escritorio la pone la ruta sobre toda la página.
+export function OdHomeView({ species = [], groups = [], products = [], articles = [], careSheets = [], media, ticker, festive }) {
   const categories = useNavCategories();
   const IMG = buildImg(media);
 
@@ -189,12 +192,14 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
           <Box ref={grainRef} sx={{ position: 'absolute', inset: '-60px', backgroundImage: 'var(--od-noise)', backgroundSize: '200px', opacity: 0.45, mixBlendMode: 'overlay' }} />
         </Box>
 
+        {festive && <OdSnow sx={festive === 'pagina' ? { display: { md: 'none' } } : undefined} />}
+
         <OdMasthead />
 
         {/* Nombre gigante: el título de la página */}
         <Box sx={{ position: 'absolute', left: 0, right: 0, top: { xs: 92, md: 84 }, px: { xs: '14px', md: '24px' }, textAlign: 'center' }}>
           <Box data-hero-kicker sx={{ mb: { xs: 0.5, md: 1 }, fontSize: 'clamp(15px, 1.25vw, 21px)', opacity: 0.9 }}>
-            Criadero de invertebrados
+            Criadero de invertebrados{festive && ' · Felices fiestas'}
           </Box>
           <Box
             component="h1"
