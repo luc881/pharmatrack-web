@@ -1,3 +1,5 @@
+import { addCactusLights } from './cactus-navidad';
+
 // ----------------------------------------------------------------------
 // Constructores de las escenas three.js (modelos de Poliigon reducidos en
 // Blender, en public/3d). Cada uno recibe (THREE, { scene, camera, renderer }) y devuelve un
@@ -115,6 +117,20 @@ export function buildCactus(THREE, { scene, renderer }) {
 
   return () => {
     g.rotation.y += 0.004;
+  };
+}
+
+// El mismo cactus con luces y estrella (temporada navideña). Baja y se encoge
+// un poco para que la estrella quepa en el cuadro.
+export function buildCactusNavidad(THREE, ctx) {
+  const spin = buildCactus(THREE, ctx);
+  const group = ctx.scene.children.find((o) => o.isGroup);
+  group.scale.setScalar(0.94);
+  group.position.y = -0.1;
+  const twinkle = addCactusLights(THREE, group);
+  return (t) => {
+    spin();
+    twinkle(t);
   };
 }
 
@@ -385,6 +401,7 @@ export function buildLibro(THREE, { scene, camera, renderer }) {
 // desde páginas server component) y aquí se resuelve la función + la cámara.
 export const SCENES = {
   cactus: { build: buildCactus, opts: { fov: 30, position: [0, 0.4, 7], lookAt: [0, 0, 0] } },
+  cactusNavidad: { build: buildCactusNavidad, opts: { fov: 30, position: [0, 0.4, 7], lookAt: [0, 0, 0] } },
   tocon: { build: buildStump, opts: { fov: 32, position: [0, 0.7, 6.6], lookAt: [0, 0, 0] } },
   // ~12 MB de modelos: se arma solo cuando la sección se acerca (lazy)
   libro: { build: buildLibro, opts: { fov: 30, position: [0, 0, 7], lookAt: [0, 0, 0], lazy: true } },

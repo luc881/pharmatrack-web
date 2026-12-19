@@ -12,6 +12,7 @@ import { Pill } from 'src/layouts/od/od-ui';
 import { FOTOS } from 'src/lib/fotos-ambiente';
 import { OdSnow } from 'src/layouts/od/od-snow';
 import { OdScene } from 'src/layouts/od/od-scene';
+import { OdLights } from 'src/layouts/od/od-lights';
 import { OdReveal } from 'src/layouts/od/od-motion';
 import { OdInkText } from 'src/layouts/od/od-ink-text';
 import { OdMasthead } from 'src/layouts/od/od-masthead';
@@ -62,7 +63,8 @@ const HD_MEDIA = '(min-width: 1440px), (min-width: 900px) and (min-resolution: 1
 
 const firstLine =(text) => (text ?? '').split('\n').filter(Boolean)[0] ?? '';
 
-// `festive` (temporada navideña): nieve en la portada y saludo. 'pagina' = la
+// `festive` (temporada navideña): nieve y foquitos en la portada, saludo,
+// cactus con luces y foquitos sobre el pie. 'pagina' = la
 // nieve de escritorio la pone la ruta sobre toda la página.
 export function OdHomeView({ species = [], groups = [], products = [], articles = [], careSheets = [], media, ticker, festive }) {
   const categories = useNavCategories();
@@ -195,9 +197,10 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
         {festive && <OdSnow sx={festive === 'pagina' ? { display: { md: 'none' } } : undefined} />}
 
         <OdMasthead />
+        {festive && <OdLights sx={{ position: 'absolute', top: { xs: 64, md: 60 }, left: 0, right: 0 }} />}
 
         {/* Nombre gigante: el título de la página */}
-        <Box sx={{ position: 'absolute', left: 0, right: 0, top: { xs: 92, md: 84 }, px: { xs: '14px', md: '24px' }, textAlign: 'center' }}>
+        <Box sx={{ position: 'absolute', left: 0, right: 0, top: festive ? { xs: 116, md: 112 } : { xs: 92, md: 84 }, px: { xs: '14px', md: '24px' }, textAlign: 'center' }}>
           <Box data-hero-kicker sx={{ mb: { xs: 0.5, md: 1 }, fontSize: 'clamp(15px, 1.25vw, 21px)', opacity: 0.9 }}>
             Criadero de invertebrados{festive && ' · Felices fiestas'}
           </Box>
@@ -299,7 +302,12 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
         <Box sx={{ position: 'relative', mx: 'auto', maxWidth: 1180, display: 'grid', gap: { xs: 4, md: 8 }, gridTemplateColumns: { xs: '1fr', md: '5fr 7fr' }, alignItems: 'start' }}>
           <Box>
             {/* el cactus 3D, sin fondo y girando (en celular, la foto de respaldo) */}
-            <OdScene scene="cactus" fallbackSrc={FOTOS.criadero.src} fallbackLabel="Terrarios con musgo bajo una lámpara" ratio="3 / 5" sx={{ width: { xs: 220, md: 'clamp(300px, 24vw, 440px)' } }} />
+            <OdScene
+              scene={festive ? 'cactusNavidad' : 'cactus'}
+              fallbackSrc={festive ? '/3d/cactus-navidad.webp' : FOTOS.criadero.src}
+              fallbackLabel={festive ? 'Cactus con luces y estrella de Navidad' : 'Terrarios con musgo bajo una lámpara'}
+              fallbackSx={festive && { bgcolor: 'transparent' }}
+              ratio="3 / 5" sx={{ width: { xs: 220, md: 'clamp(300px, 24vw, 440px)' } }} />
             <Box component="h2" sx={{ m: 0, mt: { xs: 2, md: 2.5 }, fontFamily: 'var(--font-heading)', fontStyle: 'italic', fontWeight: 400, fontSize: { xs: 24, md: 28 } }}>
               El criadero
             </Box>
@@ -374,6 +382,8 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       <OdFaq mossTall={IMG.mossTall} />
       {/* Cierre con el degradado prisma (reemplaza a la suscripción) */}
       <OdCierre ticker={ticker} media={media} />
+      {/* cuelga sobre el borde de arriba del pie */}
+      {festive && <OdLights sx={{ position: 'absolute', zIndex: 1, left: 0, right: 0, bottom: -56 }} />}
     </WarmImages>
   );
 }

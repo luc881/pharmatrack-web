@@ -15,7 +15,7 @@ export default async function Page({ searchParams }) {
   return (
     <>
       <Home festive={wholePage ? 'pagina' : 'portada'} />
-      {wholePage && <OdSnow page sx={{ display: { xs: 'none', md: 'block' } }} />}
+      {wholePage && <OdSnow page color="211,160,63" sx={{ display: { xs: 'none', md: 'block' } }} />}
     </>
   );
 }

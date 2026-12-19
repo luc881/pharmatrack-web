@@ -14,7 +14,7 @@ import { useThreeScene } from './use-three-scene';
 // component sin pasar funciones a través del límite RSC.
 // ----------------------------------------------------------------------
 
-export function OdScene({ scene, fallbackSrc, fallbackLabel = '', ratio = '3 / 4', sx }) {
+export function OdScene({ scene, fallbackSrc, fallbackLabel = '', fallbackSx, ratio = '3 / 4', sx }) {
   const { build, opts } = SCENES[scene];
   const { ref, mounted } = useThreeScene(build, opts);
 
@@ -22,7 +22,7 @@ export function OdScene({ scene, fallbackSrc, fallbackLabel = '', ratio = '3 / 4
     <Box sx={[{ position: 'relative', width: 1, aspectRatio: ratio }, ...(Array.isArray(sx) ? sx : [sx])]}>
       {!mounted && (
         <Box sx={{ position: 'absolute', inset: 0 }}>
-          <OdImage src={fallbackSrc} label={fallbackLabel} ratio={ratio} radius={0} sx={{ width: 1, height: 1 }} />
+          <OdImage src={fallbackSrc} label={fallbackLabel} ratio={ratio} radius={0} sx={{ width: 1, height: 1, ...fallbackSx }} />
         </Box>
       )}
       <Box ref={ref} sx={{ position: 'absolute', inset: 0 }} />

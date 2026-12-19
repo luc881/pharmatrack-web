@@ -11,8 +11,8 @@ import { useOffscreenPause } from './use-offscreen-pause';
 // Nieve de temporada: copos suaves (puntos difuminados) que caen lento sobre
 // el contenedor, que debe ser position: relative. Un solo canvas, no elementos
 // sueltos; se detiene fuera de pantalla y con «reducir movimiento» no sale.
-// `page`: cubre toda la ventana en vez del contenedor. En «difference» el copo
-// blanco se ve gris sobre el fondo hueso y claro sobre las bandas oscuras.
+// `page`: cubre toda la ventana en vez del contenedor. Ahí conviene `color`
+// («r,g,b») dorado: el blanco no se ve sobre el fondo hueso.
 // ----------------------------------------------------------------------
 
 const rand = gsap.utils.random;
@@ -23,7 +23,7 @@ const newFlake = () => {
   return { x: Math.random(), y: Math.random(), size: 3 + depth * 8, speed: 16 + depth * 30, sway: rand(6, 20), phase: rand(0, 6.28), alpha: 0.35 + depth * 0.5 };
 };
 
-export function OdSnow({ page = false, sx }) {
+export function OdSnow({ page = false, color = '255,255,255', sx }) {
   const ref = useRef(null);
   const visible = useRef(false);
   useOffscreenPause(ref, (hidden) => {
@@ -41,9 +41,9 @@ export function OdSnow({ page = false, sx }) {
     sprite.height = 32;
     const s = sprite.getContext('2d');
     const glow = s.createRadialGradient(16, 16, 0, 16, 16, 16);
-    glow.addColorStop(0, '#fff');
-    glow.addColorStop(0.35, 'rgba(255,255,255,0.8)');
-    glow.addColorStop(1, 'rgba(255,255,255,0)');
+    glow.addColorStop(0, `rgb(${color})`);
+    glow.addColorStop(0.35, `rgba(${color},0.8)`);
+    glow.addColorStop(1, `rgba(${color},0)`);
     s.fillStyle = glow;
     s.fillRect(0, 0, 32, 32);
 
@@ -81,7 +81,7 @@ export function OdSnow({ page = false, sx }) {
       gsap.ticker.remove(draw);
       resize.disconnect();
     };
-  }, []);
+  }, [color]);
 
   return (
     <Box
@@ -95,7 +95,7 @@ export function OdSnow({ page = false, sx }) {
         width: 1,
         height: 1,
         pointerEvents: 'none',
-        ...(page && { position: 'fixed', zIndex: 5, opacity: 0.55, mixBlendMode: 'difference' }),
+        ...(page && { position: 'fixed', zIndex: 5 }),
         ...sx,
       }}
     />
