@@ -15,6 +15,7 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { OdPanel } from 'src/layouts/od/od-panel';
 import { OdReveal } from 'src/layouts/od/od-motion';
+import { useNavidad } from 'src/layouts/od/od-navidad';
 import { Display, OdEmpty } from 'src/layouts/od/od-ui';
 
 import { Iconify } from 'src/components/iconify';
@@ -241,6 +242,7 @@ export function OdCatalogView({ items = [], products = [], category = null }) {
   const inRange = (v) => v >= range[0] && v <= range[1];
 
   const [view, setView] = useState('grid');
+  const navidad = useNavidad();
 
   // Hoja inferior de filtros (solo xs) — botón "Filtros" de la barra pegajosa.
   const sheet = useBoolean();
@@ -288,6 +290,9 @@ export function OdCatalogView({ items = [], products = [], category = null }) {
   };
   const allCards = [...animalCards, ...productCards];
   const cards = SORTERS[sort] ? [...allCards].sort(SORTERS[sort]) : allCards;
+  // En diciembre los dos recién llegados vienen envueltos: siempre caen en la
+  // primera fila (hay dos columnas o más), así solo ella necesita aire arriba
+  const gifts = navidad && view === 'grid' && sort === 'rel' ? 2 : 0;
   const visible = cards.slice(0, shown);
 
   // Sentinela que reemplaza al botón "Cargar más": solo se observa mientras
@@ -777,7 +782,7 @@ export function OdCatalogView({ items = [], products = [], category = null }) {
             <>
               <Box
                 sx={{
-                  pt: view === 'list' ? 2 : 5,
+                  pt: gifts ? { xs: '64px', md: '92px' } : { xs: view === 'list' ? 2 : 5 },
                   display: 'grid',
                   gap: view === 'list' ? 0 : { xs: '32px 14px', md: '44px 28px' },
                   // En móvil siempre dos columnas: con minmax(160px) un teléfono
@@ -787,7 +792,7 @@ export function OdCatalogView({ items = [], products = [], category = null }) {
               >
                 {visible.map((card, i) => (
                   <OdReveal key={card.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0 }}>
-                    <OdCatalogCard card={card} index={i} horizontal={view === 'list'} />
+                    <OdCatalogCard card={card} gift={i < gifts ? i : undefined} horizontal={view === 'list'} />
                   </OdReveal>
                 ))}
               </Box>

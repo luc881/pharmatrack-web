@@ -6,6 +6,7 @@ import { RouterLink } from 'src/routes/components';
 
 import { cdnImage } from 'src/lib/cdn-image';
 import { Star, OdImage } from 'src/layouts/od/od-ui';
+import { GiftLid, useNavidad } from 'src/layouts/od/od-navidad';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -25,19 +26,21 @@ const BADGE_VARIANTS = {
   outline: { bgcolor: 'rgba(243,242,242,0.92)', color: 'var(--color-neutral-900)', border: '1px solid var(--color-divider)' },
 };
 
-// `topper`: adorno sobre el borde de arriba de la foto (temporada navideña).
-// Sobresale: por eso con él el recorte es clip-path y no overflow, y la
+// `gift` (número): en diciembre la foto es un regalo que se abre al hover. La
+// tapa sobresale: por eso con ella el recorte es clip-path y no overflow, y la
 // etiqueta se va a la esquina de abajo.
-export function OdCatalogCard({ card, horizontal = false, topper }) {
+export function OdCatalogCard({ card, horizontal = false, gift }) {
   const { ids, toggle } = useFavorites();
   const isFavorite = card.favKey ? ids.includes(card.favKey) : false;
   // `card.soldOut` es un booleano propio del card (no se deduce de `card.badge`):
   // el badge es texto de presentación con prioridades ("Nuevo" gana sobre
   // "Agotado" en animalToCard), así que no puede llevar el estado real.
   const soldOut = !!card.soldOut;
+  const navidad = useNavidad();
+  const wrapped = navidad && gift !== undefined && !horizontal && !soldOut;
 
   const media = (
-    <Box className={horizontal ? undefined : 'od-tilt-lg'} data-fx={horizontal ? undefined : true} sx={{ position: 'relative', flexShrink: 0, width: horizontal ? { xs: 130, sm: 200 } : '100%', aspectRatio: '1 / 1', bgcolor: 'var(--color-neutral-200)', ...(topper ? { clipPath: 'inset(-60% -14% 0 -14%)' } : { overflow: 'hidden' }) }}>
+    <Box className={horizontal ? undefined : 'od-tilt-lg'} data-fx={horizontal ? undefined : true} sx={{ position: 'relative', flexShrink: 0, width: horizontal ? { xs: 130, sm: 200 } : '100%', aspectRatio: '1 / 1', bgcolor: 'var(--color-neutral-200)', ...(wrapped ? { clipPath: 'inset(-60% -14% 0 -14%)' } : { overflow: 'hidden' }) }}>
       <Box sx={{ position: 'absolute', inset: 0, opacity: soldOut ? 0.55 : 1, filter: soldOut ? 'grayscale(1)' : 'none' }}>
         <OdImage src={card.image} alt={card.title} label={card.title} ratio="1 / 1" radius={0} sx={{ width: 1, height: 1 }} />
       </Box>
@@ -61,10 +64,10 @@ export function OdCatalogCard({ card, horizontal = false, topper }) {
         />
       )}
 
-      {topper}
+      {wrapped && <GiftLid i={gift} />}
 
       {card.badge && (
-        <Box sx={{ position: 'absolute', ...(topper ? { bottom: 12 } : { top: 12 }), left: 12, px: '12px', py: '5px', fontSize: 13, ...BADGE_VARIANTS[card.badgeVariant ?? 'neutral'] }}>
+        <Box sx={{ position: 'absolute', ...(wrapped ? { bottom: 12 } : { top: 12 }), left: 12, px: '12px', py: '5px', fontSize: 13, ...BADGE_VARIANTS[card.badgeVariant ?? 'neutral'] }}>
           {card.badge}
         </Box>
       )}

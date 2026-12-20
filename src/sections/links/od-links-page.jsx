@@ -1,6 +1,7 @@
 import Box from '@mui/material/Box';
 
 import { Pill, Star } from 'src/layouts/od/od-ui';
+import { OdGarland } from 'src/layouts/od/od-navidad';
 import { OdSideArt } from 'src/layouts/od/od-contours';
 import { getLinkPages, getCareSheets } from 'src/lib/public-api';
 
@@ -161,6 +162,10 @@ export async function OdLinksPage({ pageKey, visit, prefix = '', sections }) {
       <LinksTrack visit={visit} />
       {/* curvas de nivel a los lados en pantallas anchas (columna de 560px) */}
       <OdSideArt contentWidth={640} />
+      {/* de orilla a orilla, pegada al borde de arriba */}
+      <Box sx={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+        <OdGarland size={{ xs: 11, md: 15 }} />
+      </Box>
 
       <Box sx={{ maxWidth: 560, mx: 'auto' }}>
         {/* Encabezado */}

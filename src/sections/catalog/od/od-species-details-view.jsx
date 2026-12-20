@@ -14,6 +14,7 @@ import { fCurrency } from 'src/utils/format-number';
 import { CONFIG } from 'src/global-config';
 import { OdReveal } from 'src/layouts/od/od-motion';
 import { OdImage, SciName, Display } from 'src/layouts/od/od-ui';
+import { GIFT_SPACE, useNavidad } from 'src/layouts/od/od-navidad';
 import { NoteBox, LeafDivider, SectionHead, NumberedKicker } from 'src/layouts/od/od-ornaments';
 
 import { Iconify } from 'src/components/iconify';
@@ -43,6 +44,7 @@ const CARE_FIELDS = [
 const paraSx = { m: 0, mb: '20px', maxWidth: '68ch', fontSize: 16, lineHeight: 1.85 };
 
 export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], shippingEnabled = true, guide = null }) {
+  const navidad = useNavidad();
   const { species, key, slug, photos, morphs, minPrice, maxPrice, compareAt = null, count = null, exact = false, taxonPhoto = null, lots = [] } = item;
 
   // Agotado: el listado existe (fotos/descripción de la especie) pero no
@@ -693,8 +695,8 @@ export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], sh
           <SectionHead title="Suele ir con" size="clamp(26px, 3vw, 40px)" />
           <Box sx={{ pt: '34px', display: 'grid', gap: '22px', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' } }}>
             {related.slice(0, 4).map((rel, i) => (
-              <OdReveal key={rel.key} delay={i * 0.08}>
-                <OdCatalogCard card={animalToCard(rel)} index={i} />
+              <OdReveal key={rel.key} delay={i * 0.08} sx={navidad ? GIFT_SPACE : undefined}>
+                <OdCatalogCard card={animalToCard(rel)} gift={i} />
               </OdReveal>
             ))}
           </Box>

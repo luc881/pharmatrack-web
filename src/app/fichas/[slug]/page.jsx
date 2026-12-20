@@ -88,7 +88,7 @@ export default async function Page({ params }) {
   };
 
   return (
-    <OdLayout>
+    <OdLayout lights={{ space: 0 }}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}

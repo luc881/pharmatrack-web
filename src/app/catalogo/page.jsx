@@ -19,7 +19,7 @@ export default async function Page() {
   ]);
 
   return (
-    <OdLayout sideArt={false}>
+    <OdLayout sideArt={false} lights={{ space: 0 }}>
       <OdCatalogView items={buildListings(animals)} products={products} />
     </OdLayout>
   );

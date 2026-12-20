@@ -15,6 +15,7 @@ import { CONFIG } from 'src/global-config';
 import { cdnImage } from 'src/lib/cdn-image';
 import { OdReveal } from 'src/layouts/od/od-motion';
 import { OdImage, Display } from 'src/layouts/od/od-ui';
+import { GIFT_SPACE, useNavidad } from 'src/layouts/od/od-navidad';
 
 import { useCart } from '../use-cart';
 import { shopInfoFor } from '../shop-info';
@@ -28,6 +29,7 @@ import { productSlug, isBulkWeight } from '../utils';
 // ----------------------------------------------------------------------
 
 export function OdProductDetailsView({ product, related = [], shippingEnabled = true }) {
+  const navidad = useNavidad();
   const cart = useCart();
   const [added, setAdded] = useState(false);
   const [qty, setQty] = useState(1);
@@ -206,8 +208,8 @@ export function OdProductDetailsView({ product, related = [], shippingEnabled = 
           </Display>
           <Box sx={{ pt: '34px', display: 'grid', gap: '44px 28px', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))' }}>
             {related.slice(0, 4).map((p, i) => (
-              <OdReveal key={p.id} delay={i * 0.08}>
-                <OdCatalogCard card={productToCard(p)} />
+              <OdReveal key={p.id} delay={i * 0.08} sx={navidad ? GIFT_SPACE : undefined}>
+                <OdCatalogCard card={productToCard(p)} gift={i} />
               </OdReveal>
             ))}
           </Box>

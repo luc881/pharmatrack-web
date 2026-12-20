@@ -6,6 +6,7 @@ import { paths } from 'src/routes/paths';
 
 import { OdReveal } from 'src/layouts/od/od-motion';
 import { Pill, Display, OdEmpty } from 'src/layouts/od/od-ui';
+import { GIFT_SPACE, useNavidad } from 'src/layouts/od/od-navidad';
 
 import { useFavorites } from '../use-favorites';
 import { animalToCard } from './od-catalog-view';
@@ -17,6 +18,7 @@ import { OdCatalogCard } from './od-catalog-card';
 
 export function OdFavoritesView({ items = [] }) {
   const { ids } = useFavorites();
+  const navidad = useNavidad();
   const favorites = items.filter((item) => ids.includes(item.key));
 
   return (
@@ -30,8 +32,8 @@ export function OdFavoritesView({ items = [] }) {
       {favorites.length ? (
         <Box sx={{ display: 'grid', gap: '44px 28px', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
           {favorites.map((item, i) => (
-            <OdReveal key={item.key} delay={Math.min(i, 8) * 0.06}>
-              <OdCatalogCard card={animalToCard(item)} index={i} />
+            <OdReveal key={item.key} delay={Math.min(i, 8) * 0.06} sx={navidad ? GIFT_SPACE : undefined}>
+              <OdCatalogCard card={animalToCard(item)} gift={i} />
             </OdReveal>
           ))}
         </Box>

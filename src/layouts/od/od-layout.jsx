@@ -8,6 +8,7 @@ import { OdFooter } from './od-footer';
 import { OdTopbar } from './od-topbar';
 import { OdCursor } from './od-cursor';
 import { OdTabBar } from './od-tab-bar';
+import { OdGarland } from './od-navidad';
 import { OdSideArt } from './od-contours';
 import { OdDivider3d } from './od-divider-3d';
 import { OdScrollSeal } from './od-scroll-seal';
@@ -29,7 +30,9 @@ import { OdScrollSeal } from './od-scroll-seal';
 // `sideArt` es el ancho del contenido de la página: en pantallas ≥1920px lo
 // que sobra a los lados lleva curvas de nivel animadas. `false` lo apaga (el
 // home tiene sus notas al margen; el catálogo, las suyas).
-export async function OdLayout({ children, homeMasthead = false, divider3d = true, buyBar = false, sideArt = 1840 }) {
+// `lights`: ajustes de las luces de diciembre bajo la barra (ver OdGarland);
+// `space: 0` donde la página abre con banda oscura, que ya trae aire.
+export async function OdLayout({ children, homeMasthead = false, divider3d = true, buyBar = false, sideArt = 1840, lights }) {
   // Server component: pide la media aqui en vez de que cada pagina la herede.
   // El fetch se deduplica dentro del render y ya trae revalidate de 60 s.
   const { media, ticker } = await getSiteSettings();
@@ -40,11 +43,13 @@ export async function OdLayout({ children, homeMasthead = false, divider3d = tru
           El pb del contenedor reserva 66px abajo en móvil por la barra de pestañas. */}
       <OdHeader revealOnScroll />
       {!homeMasthead && <OdTopbar />}
+      {!homeMasthead && <OdGarland size={{ xs: 11, md: 15 }} space={26} {...lights} />}
       <Box component="main" sx={{ position: 'relative', isolation: 'isolate' }}>
         {!homeMasthead && sideArt && <OdSideArt contentWidth={sideArt} />}
         {children}
       </Box>
       {!homeMasthead && divider3d && <OdDivider3d media={media} ticker={ticker} />}
+      <OdGarland />
       <OdFooter />
       <OdTabBar />
       <OdScrollSeal />

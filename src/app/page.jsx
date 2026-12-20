@@ -6,8 +6,7 @@ import { OdHomeView } from 'src/sections/home/od/od-home-view';
 
 // ----------------------------------------------------------------------
 
-// `festive` solo lo pasa /prueba-navidad
-export default async function Page({ festive }) {
+export default async function Page() {
   const [{ data: animals }, products, articles, site, careSheets, groups] = await Promise.all([
     getAnimals(),
     getProducts(),
@@ -21,7 +20,7 @@ export default async function Page({ festive }) {
 
   return (
     <OdLayout homeMasthead>
-      <OdHomeView species={listings} groups={groups} products={products} articles={articles} careSheets={careSheets} media={site.media} ticker={site.ticker} festive={festive} />
+      <OdHomeView species={listings} groups={groups} products={products} articles={articles} careSheets={careSheets} media={site.media} ticker={site.ticker} />
     </OdLayout>
   );
 }

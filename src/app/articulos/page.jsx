@@ -14,7 +14,7 @@ export default async function Page() {
   const articles = await getArticles();
 
   return (
-    <OdLayout>
+    <OdLayout lights={{ kind: 'vidrio' }}>
       <OdArticlesView articles={articles} />
     </OdLayout>
   );

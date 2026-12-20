@@ -4,16 +4,21 @@ import { useRef, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 
+import { usePathname } from 'src/routes/hooks';
+
+import { useNavidad } from './od-navidad';
 import { gsap, prefersReducedMotion } from './od-gsap';
-import { useOffscreenPause } from './use-offscreen-pause';
 
 // ----------------------------------------------------------------------
-// Nieve de temporada: copos de seis brazos que giran y caen lento sobre el
-// contenedor, que debe ser position: relative. Un solo canvas, no elementos
-// sueltos; se detiene fuera de pantalla y con «reducir movimiento» no sale.
-// `page`: cubre toda la ventana en vez del contenedor. Ahí conviene `color`
-// («r,g,b») dorado: el blanco no se ve sobre el fondo hueso.
+// Nieve de temporada (diciembre): copos de seis brazos que giran y caen lento
+// sobre toda la ventana. Va una vez, en el layout raíz, para que no se corte al
+// cambiar de página. Un solo canvas, no elementos sueltos; con «reducir
+// movimiento» no sale. Dorados: el blanco no se ve sobre el fondo hueso.
 // ----------------------------------------------------------------------
+
+const COLOR = '211,160,63';
+// donde se lee largo o se llenan datos no cae nieve
+const CALM = /^\/(carrito|cuenta|mis-pedidos|rastreo|privacidad|terminos|(articulos|fichas)\/[^/]+)/;
 
 const rand = gsap.utils.random;
 
@@ -26,14 +31,14 @@ const SHAPES = [
 ];
 const PX = 72;
 
-function flakeSprite({ twigs, ring }, color) {
+function flakeSprite({ twigs, ring }) {
   const canvas = document.createElement('canvas');
   canvas.width = PX;
   canvas.height = PX;
   const c = canvas.getContext('2d');
   const r = PX / 2 - 4;
   c.translate(PX / 2, PX / 2);
-  c.strokeStyle = `rgb(${color})`;
+  c.strokeStyle = `rgb(${COLOR})`;
   c.lineWidth = 3.4;
   c.lineCap = 'round';
   c.beginPath();
@@ -62,12 +67,14 @@ const newFlake = () => {
   return { x: Math.random(), y: Math.random(), size: 10 + depth * 16, speed: 16 + depth * 30, sway: rand(6, 20), phase: rand(0, 6.28), spin: rand(-0.4, 0.4), shape: Math.floor(Math.random() * SHAPES.length), alpha: 0.5 + depth * 0.45 };
 };
 
-export function OdSnow({ page = false, color = '255,255,255', sx }) {
+export function OdSnow() {
+  const navidad = useNavidad();
+  const calm = CALM.test(usePathname());
+  return navidad && !calm ? <Snow /> : null;
+}
+
+function Snow() {
   const ref = useRef(null);
-  const visible = useRef(false);
-  useOffscreenPause(ref, (hidden) => {
-    visible.current = !hidden;
-  });
 
   useEffect(() => {
     if (prefersReducedMotion()) return undefined;
@@ -75,7 +82,7 @@ export function OdSnow({ page = false, color = '255,255,255', sx }) {
     const ctx = canvas.getContext('2d');
 
     // cada dibujo se hace una vez y se estampa en todos los copos
-    const sprites = SHAPES.map((shape) => flakeSprite(shape, color));
+    const sprites = SHAPES.map(flakeSprite);
 
     let w = 0;
     let h = 0;
@@ -93,7 +100,7 @@ export function OdSnow({ page = false, color = '255,255,255', sx }) {
     resize.observe(canvas);
 
     const draw = (time, delta) => {
-      if (!visible.current || !w) return;
+      if (!w) return;
       ctx.clearRect(0, 0, w, h);
       flakes.forEach((f) => {
         f.y += (f.speed * Math.min(delta, 50)) / 1000 / h;
@@ -114,7 +121,7 @@ export function OdSnow({ page = false, color = '255,255,255', sx }) {
       gsap.ticker.remove(draw);
       resize.disconnect();
     };
-  }, [color]);
+  }, []);
 
   return (
     <Box
@@ -122,15 +129,8 @@ export function OdSnow({ page = false, color = '255,255,255', sx }) {
       component="canvas"
       aria-hidden
       data-snow
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        width: 1,
-        height: 1,
-        pointerEvents: 'none',
-        ...(page && { position: 'fixed', zIndex: 5 }),
-        ...sx,
-      }}
+      // 100lvh: en celular no cambia de tamaño al esconderse la barra del navegador
+      sx={{ position: 'fixed', zIndex: 5, top: 0, left: 0, width: 1, height: '100lvh', pointerEvents: 'none' }}
     />
   );
 }

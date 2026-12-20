@@ -6,6 +6,8 @@ import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 
 import { CONFIG } from 'src/global-config';
+import { isNavidad } from 'src/lib/is-navidad';
+import { OdSnow } from 'src/layouts/od/od-snow';
 import { themeConfig, ThemeProvider } from 'src/theme';
 import { OdPointerFx } from 'src/layouts/od/od-pointer-fx';
 import { getSiteSettings, getNavCategories } from 'src/lib/public-api';
@@ -100,8 +102,9 @@ export default async function RootLayout({ children }) {
                 <SessionProvider>
                   <AccountSync />
                   <NavCategoriesProvider categories={navCategories}>
-                    <SiteSettingsProvider site={site}>
+                    <SiteSettingsProvider site={{ ...site, navidad: isNavidad() }}>
                       {children}
+                      <OdSnow />
                     </SiteSettingsProvider>
                   </NavCategoriesProvider>
                 </SessionProvider>

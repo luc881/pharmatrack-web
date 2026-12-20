@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
@@ -10,7 +10,6 @@ import { RouterLink } from 'src/routes/components';
 
 import { Pill } from 'src/layouts/od/od-ui';
 import { FOTOS } from 'src/lib/fotos-ambiente';
-import { OdSnow } from 'src/layouts/od/od-snow';
 import { OdScene } from 'src/layouts/od/od-scene';
 import { OdLights } from 'src/layouts/od/od-lights';
 import { OdReveal } from 'src/layouts/od/od-motion';
@@ -22,6 +21,7 @@ import { OdSmoothScroll } from 'src/layouts/od/od-smooth-scroll';
 import { gsap, prefersReducedMotion } from 'src/layouts/od/od-gsap';
 import { useNavCategories } from 'src/layouts/nav-categories-context';
 import { useOffscreenPause } from 'src/layouts/od/use-offscreen-pause';
+import { OdGarland, GIFT_SPACE, useNavidad } from 'src/layouts/od/od-navidad';
 
 import { OdCatalogCard } from 'src/sections/catalog/od/od-catalog-card';
 import { groupBySlug, listingsInGroup } from 'src/sections/catalog/utils';
@@ -35,7 +35,6 @@ import { OdInsumos } from './od-insumos';
 import { useHeroIntro } from './use-hero-intro';
 import { OdDivulgacion } from './od-divulgacion';
 import { usePhotoMotion } from './use-photo-motion';
-import { ADORNOS, GUIRNALDAS, NavidadPicker } from './od-navidad';
 import { OdTrustBar, OdHowToBuy, OdCategoryIndex } from './od-home-blocks';
 
 // ----------------------------------------------------------------------
@@ -64,10 +63,10 @@ const HD_MEDIA = '(min-width: 1440px), (min-width: 900px) and (min-resolution: 1
 
 const firstLine =(text) => (text ?? '').split('\n').filter(Boolean)[0] ?? '';
 
-// `festive` (temporada navideña): nieve y foquitos en la portada, saludo,
-// cactus con luces y foquitos sobre el pie. 'pagina' = la
-// nieve de escritorio la pone la ruta sobre toda la página.
-export function OdHomeView({ species = [], groups = [], products = [], articles = [], careSheets = [], media, ticker, festive }) {
+// En diciembre (useNavidad): saludo, luces, cactus y escena de fichas
+// navideños, y las fotos de «Disponibles» como regalos.
+export function OdHomeView({ species = [], groups = [], products = [], articles = [], careSheets = [], media, ticker }) {
+  const festive = useNavidad();
   const categories = useNavCategories();
   const IMG = buildImg(media);
 
@@ -132,10 +131,6 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       : []),
   ];
 
-  const [adorno, setAdorno] = useState(0);
-  const [guirnalda, setGuirnalda] = useState(0);
-  const { topper, grid } = (festive && ADORNOS[adorno]) || {};
-
   const heroRef = useRef(null);
   const grainRef = useRef(null);
   useHeroIntro(heroRef);
@@ -161,18 +156,9 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
   });
   usePhotoMotion();
 
-  // serie de focos colgada del borde de arriba de la sección que sigue
-  const garland = festive && (
-    <Box sx={{ position: 'relative', zIndex: 2, height: 0 }}>
-      <OdLights wire="#3c5246" sx={{ position: 'absolute', top: 0, left: 0, right: 0 }} />
-    </Box>
-  );
-
   return (
     <WarmImages>
       <OdSmoothScroll />
-
-      {festive && <NavidadPicker {...{ adorno, setAdorno, guirnalda, setGuirnalda }} />}
 
       {/* Portada estilo Aldena: el video a sangre ocupa la primera pantalla, la
           barra de enlaces y el nombre gigante van encima, y abajo el lema con
@@ -207,8 +193,6 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
         <Box sx={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
           <Box ref={grainRef} sx={{ position: 'absolute', inset: '-60px', backgroundImage: 'var(--od-noise)', backgroundSize: '200px', opacity: 0.45, mixBlendMode: 'overlay' }} />
         </Box>
-
-        {festive && <OdSnow sx={festive === 'pagina' ? { display: { md: 'none' } } : undefined} />}
 
         <OdMasthead />
         {festive && <OdLights sx={{ position: 'absolute', top: { xs: 64, md: 58 }, left: 0, right: 0 }} size={{ xs: 13, md: 16 }} wire="#3c5246" />}
@@ -342,7 +326,7 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
 
 
       {/* Banda de cifras: marquesina que sigue al scroll + cifras que ruedan */}
-      {garland}
+      <OdGarland />
       <OdCifras />
 
       {/* Disponibles ahora: cuadrícula de la tienda (taste: surtido en
@@ -356,10 +340,10 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
               Ver todo el catálogo →
             </Link>
           </Box>
-          <Box sx={{ display: 'grid', gap: { xs: '32px 14px', md: '44px 28px' }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, ...grid }}>
+          <Box sx={{ display: 'grid', gap: { xs: '32px 14px', md: '44px 28px' }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' } }}>
             {selection.slice(0, 8).map((item, i) => (
-              <OdReveal key={item.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0 }}>
-                <OdCatalogCard card={animalToCard(item, newestIds.has(item.key))} topper={topper?.(i)} />
+              <OdReveal key={item.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0, ...(festive && GIFT_SPACE) }}>
+                <OdCatalogCard card={animalToCard(item, newestIds.has(item.key))} gift={i} />
               </OdReveal>
             ))}
           </Box>
@@ -380,7 +364,7 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       )}
 
       {/* Insumos: «Vitrina» oscura (lista + foto grande con cortina) */}
-      {terrario.length > 0 && garland}
+      {terrario.length > 0 && <OdGarland />}
       {terrario.length > 0 && <OdInsumos items={terrario} />}
 
       {/* Cómo comprar */}
@@ -392,16 +376,14 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       {fichas.length > 0 && <OdFichas items={fichas} festive={festive} />}
 
       {/* Divulgación (editorial en filas) */}
-      {festive && articles.length > 0 && GUIRNALDAS[guirnalda].node}
+      {articles.length > 0 && <OdGarland kind="vidrio" size={{ xs: 20, md: 30 }} space={{ xs: 44, md: 24 }} />}
       <OdDivulgacion articles={articles} />
 
       {/* Preguntas frecuentes (ancla #preguntas del masthead) */}
-      {garland}
+      <OdGarland />
       <OdFaq mossTall={IMG.mossTall} />
       {/* Cierre con el degradado prisma (reemplaza a la suscripción) */}
       <OdCierre ticker={ticker} media={media} />
-      {/* cuelga sobre el borde de arriba del pie */}
-      {garland}
     </WarmImages>
   );
 }

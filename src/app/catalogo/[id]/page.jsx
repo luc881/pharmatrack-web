@@ -198,7 +198,7 @@ export default async function Page({ params }) {
   const filtered = listingsInGroup(listings, category, groups);
 
   return (
-    <OdLayout sideArt={false}>
+    <OdLayout sideArt={false} lights={{ space: 0 }}>
       <OdCatalogView items={filtered} category={category} />
     </OdLayout>
   );
