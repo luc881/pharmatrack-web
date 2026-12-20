@@ -8,8 +8,8 @@ import { gsap, prefersReducedMotion } from './od-gsap';
 import { useOffscreenPause } from './use-offscreen-pause';
 
 // ----------------------------------------------------------------------
-// Nieve de temporada: copos suaves (puntos difuminados) que caen lento sobre
-// el contenedor, que debe ser position: relative. Un solo canvas, no elementos
+// Nieve de temporada: copos de seis brazos que giran y caen lento sobre el
+// contenedor, que debe ser position: relative. Un solo canvas, no elementos
 // sueltos; se detiene fuera de pantalla y con «reducir movimiento» no sale.
 // `page`: cubre toda la ventana en vez del contenedor. Ahí conviene `color`
 // («r,g,b») dorado: el blanco no se ve sobre el fondo hueso.
@@ -17,10 +17,49 @@ import { useOffscreenPause } from './use-offscreen-pause';
 
 const rand = gsap.utils.random;
 
+// Seis brazos con ramitas. `twigs`: [distancia al centro, largo] de cada par;
+// `ring`: hexágono al centro. Tres dibujos para que no salgan todos iguales.
+const SHAPES = [
+  { twigs: [[0.5, 0.26], [0.74, 0.2]], ring: 0 },
+  { twigs: [[0.62, 0.3]], ring: 0.26 },
+  { twigs: [[0.36, 0.2], [0.56, 0.24], [0.78, 0.16]], ring: 0 },
+];
+const PX = 72;
+
+function flakeSprite({ twigs, ring }, color) {
+  const canvas = document.createElement('canvas');
+  canvas.width = PX;
+  canvas.height = PX;
+  const c = canvas.getContext('2d');
+  const r = PX / 2 - 4;
+  c.translate(PX / 2, PX / 2);
+  c.strokeStyle = `rgb(${color})`;
+  c.lineWidth = 3.4;
+  c.lineCap = 'round';
+  c.beginPath();
+  for (let i = 0; i < 6; i += 1) {
+    c.moveTo(0, 0);
+    c.lineTo(r, 0);
+    twigs.forEach(([at, len]) => {
+      [1, -1].forEach((side) => {
+        c.moveTo(r * at, 0);
+        c.lineTo(r * (at + len * 0.6), r * len * side);
+      });
+    });
+    if (ring) {
+      c.moveTo(r * ring, 0);
+      c.lineTo(r * ring * 0.5, r * ring * 0.866);
+    }
+    c.rotate(Math.PI / 3);
+  }
+  c.stroke();
+  return canvas;
+}
+
 // `depth` 0-1: lo cercano es más grande, rápido y visible
 const newFlake = () => {
   const depth = Math.random() ** 2;
-  return { x: Math.random(), y: Math.random(), size: 3 + depth * 8, speed: 16 + depth * 30, sway: rand(6, 20), phase: rand(0, 6.28), alpha: 0.35 + depth * 0.5 };
+  return { x: Math.random(), y: Math.random(), size: 10 + depth * 16, speed: 16 + depth * 30, sway: rand(6, 20), phase: rand(0, 6.28), spin: rand(-0.4, 0.4), shape: Math.floor(Math.random() * SHAPES.length), alpha: 0.5 + depth * 0.45 };
 };
 
 export function OdSnow({ page = false, color = '255,255,255', sx }) {
@@ -35,17 +74,8 @@ export function OdSnow({ page = false, color = '255,255,255', sx }) {
     const canvas = ref.current;
     const ctx = canvas.getContext('2d');
 
-    // un copo dibujado una vez y estampado en todos
-    const sprite = document.createElement('canvas');
-    sprite.width = 32;
-    sprite.height = 32;
-    const s = sprite.getContext('2d');
-    const glow = s.createRadialGradient(16, 16, 0, 16, 16, 16);
-    glow.addColorStop(0, `rgb(${color})`);
-    glow.addColorStop(0.35, `rgba(${color},0.8)`);
-    glow.addColorStop(1, `rgba(${color},0)`);
-    s.fillStyle = glow;
-    s.fillRect(0, 0, 32, 32);
+    // cada dibujo se hace una vez y se estampa en todos los copos
+    const sprites = SHAPES.map((shape) => flakeSprite(shape, color));
 
     let w = 0;
     let h = 0;
@@ -57,8 +87,7 @@ export function OdSnow({ page = false, color = '255,255,255', sx }) {
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // celular ~35 copos, escritorio ~90
-      const count = w < 900 ? 35 : 90;
+      const count = w < 900 ? 26 : 60;
       if (flakes.length !== count) flakes = Array.from({ length: count }, newFlake);
     });
     resize.observe(canvas);
@@ -73,7 +102,11 @@ export function OdSnow({ page = false, color = '255,255,255', sx }) {
           f.x = Math.random();
         }
         ctx.globalAlpha = f.alpha;
-        ctx.drawImage(sprite, f.x * w + Math.sin(time * 0.5 + f.phase) * f.sway, f.y * h, f.size, f.size);
+        ctx.save();
+        ctx.translate(f.x * w + Math.sin(time * 0.5 + f.phase) * f.sway, f.y * h);
+        ctx.rotate(f.phase + time * f.spin);
+        ctx.drawImage(sprites[f.shape], -f.size / 2, -f.size / 2, f.size, f.size);
+        ctx.restore();
       });
     };
     gsap.ticker.add(draw);

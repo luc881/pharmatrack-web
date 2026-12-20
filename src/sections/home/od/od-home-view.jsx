@@ -156,6 +156,13 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
   });
   usePhotoMotion();
 
+  // serie de focos colgada del borde de arriba de la sección que sigue
+  const garland = festive && (
+    <Box sx={{ position: 'relative', zIndex: 2, height: 0 }}>
+      <OdLights wire="#3c5246" sx={{ position: 'absolute', top: 0, left: 0, right: 0 }} />
+    </Box>
+  );
+
   return (
     <WarmImages>
       <OdSmoothScroll />
@@ -197,10 +204,10 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
         {festive && <OdSnow sx={festive === 'pagina' ? { display: { md: 'none' } } : undefined} />}
 
         <OdMasthead />
-        {festive && <OdLights sx={{ position: 'absolute', top: { xs: 64, md: 60 }, left: 0, right: 0 }} />}
+        {festive && <OdLights sx={{ position: 'absolute', top: { xs: 64, md: 58 }, left: 0, right: 0 }} size={{ xs: 13, md: 16 }} wire="#3c5246" />}
 
         {/* Nombre gigante: el título de la página */}
-        <Box sx={{ position: 'absolute', left: 0, right: 0, top: festive ? { xs: 116, md: 112 } : { xs: 92, md: 84 }, px: { xs: '14px', md: '24px' }, textAlign: 'center' }}>
+        <Box sx={{ position: 'absolute', left: 0, right: 0, top: festive ? { xs: 124, md: 124 } : { xs: 92, md: 84 }, px: { xs: '14px', md: '24px' }, textAlign: 'center' }}>
           <Box data-hero-kicker sx={{ mb: { xs: 0.5, md: 1 }, fontSize: 'clamp(15px, 1.25vw, 21px)', opacity: 0.9 }}>
             Criadero de invertebrados{festive && ' · Felices fiestas'}
           </Box>
@@ -328,6 +335,7 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
 
 
       {/* Banda de cifras: marquesina que sigue al scroll + cifras que ruedan */}
+      {garland}
       <OdCifras />
 
       {/* Disponibles ahora: cuadrícula de la tienda (taste: surtido en
@@ -365,6 +373,7 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       )}
 
       {/* Insumos: «Vitrina» oscura (lista + foto grande con cortina) */}
+      {terrario.length > 0 && garland}
       {terrario.length > 0 && <OdInsumos items={terrario} />}
 
       {/* Cómo comprar */}
@@ -379,11 +388,12 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       <OdDivulgacion articles={articles} />
 
       {/* Preguntas frecuentes (ancla #preguntas del masthead) */}
+      {garland}
       <OdFaq mossTall={IMG.mossTall} />
       {/* Cierre con el degradado prisma (reemplaza a la suscripción) */}
       <OdCierre ticker={ticker} media={media} />
       {/* cuelga sobre el borde de arriba del pie */}
-      {festive && <OdLights sx={{ position: 'absolute', zIndex: 1, left: 0, right: 0, bottom: -56 }} />}
+      {garland}
     </WarmImages>
   );
 }

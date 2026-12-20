@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------
-// Cactus navideño: serie de foquitos enrollada y estrella en la punta. Se
-// monta sobre buildCactus (three-scenes.js).
+// Cactus navideño: serie de focos de colores enrollada, estrella en la punta
+// y regalos alrededor de la maceta. Se monta sobre buildCactus (three-scenes.js).
 // ----------------------------------------------------------------------
 
 // Recorrido del cordón (8 vueltas) ya pegado a la superficie del modelo. Se
@@ -30,8 +30,51 @@ const PATH = [
 ];
 const TIP = [-0.15, 1.68, 0.17];
 
-const OFF = [0.35, 0.2, 0.06];
-const ON = [1, 0.78, 0.36];
+// los mismos colores de la serie de OdLights: rojo, verde, ámbar, azul, rosa
+const COLORS = [[0.95, 0.2, 0.16], [0.18, 0.78, 0.36], [1, 0.72, 0.16], [0.25, 0.5, 1], [0.95, 0.32, 0.65]];
+const OFF = 0.3; // brillo del foco apagado
+
+const FLOOR = -1.69; // base de la maceta
+// regalos: [ángulo, distancia al centro, ancho, alto, fondo, giro, papel, listón]
+const GIFTS = [
+  [0.2, 0.74, 0.42, 0.34, 0.4, 0.3, 0xa8231f, 0xe0b04a],
+  [1.15, 0.72, 0.3, 0.5, 0.3, -0.2, 0x1f5c48, 0xf3eee2],
+  [2.2, 0.76, 0.44, 0.26, 0.34, 0.5, 0xe9e2d0, 0xa8231f],
+  [3.3, 0.73, 0.34, 0.4, 0.34, 0.1, 0xc9983a, 0x1f5c48],
+  [4.25, 0.75, 0.42, 0.3, 0.36, -0.4, 0x1f5c48, 0xe0b04a],
+  [5.3, 0.74, 0.32, 0.44, 0.32, 0.6, 0xa8231f, 0xf3eee2],
+];
+
+function addGifts(THREE, group) {
+  const unit = new THREE.BoxGeometry(1, 1, 1);
+  const loop = new THREE.TorusGeometry(0.062, 0.016, 6, 18);
+  const knot = new THREE.SphereGeometry(0.028, 10, 8);
+  GIFTS.forEach(([angle, dist, w, h, d, turn, paper, ribbon]) => {
+    const gift = new THREE.Group();
+    const part = (geometry, material, scale, position, rotation = [0, 0, 0]) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.scale.set(...scale);
+      mesh.position.set(...position);
+      mesh.rotation.set(...rotation);
+      gift.add(mesh);
+    };
+    const wrap = new THREE.MeshStandardMaterial({ color: paper, roughness: 0.55 });
+    const satin = new THREE.MeshStandardMaterial({ color: ribbon, roughness: 0.35, side: THREE.DoubleSide });
+    const band = 0.055;
+    part(unit, wrap, [w, h, d], [0, h / 2, 0]);
+    // tapa un poco más ancha
+    part(unit, wrap, [w + 0.025, h * 0.2, d + 0.025], [0, h * 0.91, 0]);
+    // listón en cruz
+    part(unit, satin, [band, h * 1.02 + 0.008, d + 0.035], [0, h * 0.51, 0]);
+    part(unit, satin, [w + 0.035, h * 1.02 + 0.008, band], [0, h * 0.51, 0]);
+    // moño: dos lazos y el nudo
+    [1, -1].forEach((side) => part(loop, satin, [1.25, 0.8, 1.6], [side * 0.07, h * 1.02 + 0.05, 0], [0, 0, side * 0.45]));
+    part(knot, satin, [1, 1, 1], [0, h * 1.02 + 0.03, 0]);
+    gift.position.set(Math.cos(angle) * dist, FLOOR, Math.sin(angle) * dist);
+    gift.rotation.y = -angle + turn;
+    group.add(gift);
+  });
+}
 
 function starGeometry(THREE) {
   const shape = new THREE.Shape();
@@ -71,7 +114,9 @@ export function addCactusLights(THREE, group) {
   const bulbs = points.filter((_, i) => i % 2 === 0);
   const geometry = new THREE.BufferGeometry().setFromPoints(bulbs);
   geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(bulbs.length * 3), 3));
-  const mesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.026, 10, 8), new THREE.MeshBasicMaterial({ toneMapped: false }), bulbs.length);
+  // foco en forma de flama: ancho arriba y en punta hacia abajo
+  const flame = new THREE.LatheGeometry([[0, 0.02], [0.018, 0.018], [0.03, -0.008], [0.024, -0.04], [0.01, -0.068], [0, -0.078]].map((p) => new THREE.Vector2(...p)), 10);
+  const mesh = new THREE.InstancedMesh(flame, new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide }), bulbs.length);
   const m = new THREE.Matrix4();
   bulbs.forEach((p, i) => mesh.setMatrixAt(i, m.makeTranslation(p)));
   const glow = new THREE.Points(
@@ -86,6 +131,7 @@ export function addCactusLights(THREE, group) {
   star.position.set(TIP[0], TIP[1] + 0.15, TIP[2]);
 
   group.add(cord, mesh, glow, star);
+  addGifts(THREE, group);
 
   const color = new THREE.Color();
   let start = 0;
@@ -97,7 +143,7 @@ export function addCactusLights(THREE, group) {
     for (let i = 0; i < bulbs.length; i += 1) {
       const lit = Math.min(1, Math.max(0, (s - 0.6 - i * 0.04) * 3));
       const k = lit * (0.8 + 0.2 * Math.sin(s * 1.4 + i * 2.4));
-      color.setRGB(...OFF.map((c, j) => c + (ON[j] - c) * k), THREE.SRGBColorSpace);
+      color.setRGB(...COLORS[i % COLORS.length].map((c) => c * (OFF + (1 - OFF) * k)), THREE.SRGBColorSpace);
       mesh.setColorAt(i, color);
       geometry.attributes.color.setXYZ(i, color.r * k, color.g * k, color.b * k);
     }

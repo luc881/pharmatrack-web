@@ -120,13 +120,12 @@ export function buildCactus(THREE, { scene, renderer }) {
   };
 }
 
-// El mismo cactus con luces y estrella (temporada navideña). Baja y se encoge
-// un poco para que la estrella quepa en el cuadro.
+// El mismo cactus con luces, estrella y regalos (temporada navideña). Se
+// encoge para que la estrella y los regalos quepan en el cuadro al girar.
 export function buildCactusNavidad(THREE, ctx) {
   const spin = buildCactus(THREE, ctx);
   const group = ctx.scene.children.find((o) => o.isGroup);
-  group.scale.setScalar(0.94);
-  group.position.y = -0.1;
+  group.scale.setScalar(0.86);
   const twinkle = addCactusLights(THREE, group);
   return (t) => {
     spin();
