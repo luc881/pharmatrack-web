@@ -352,7 +352,7 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
           <Box sx={{ display: 'grid', gap: { xs: '32px 14px', md: '44px 28px' }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' } }}>
             {selection.slice(0, 8).map((item, i) => (
               <OdReveal key={item.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0 }}>
-                <OdCatalogCard card={animalToCard(item, newestIds.has(item.key))} />
+                <OdCatalogCard card={animalToCard(item, newestIds.has(item.key))} snow={!!festive} />
               </OdReveal>
             ))}
           </Box>
@@ -382,9 +382,13 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
 
       {/* Fichas de cuidados: arco con la escena 3D del libro que se abre a la
           lista con foto (od-fichas.jsx) */}
-      {fichas.length > 0 && <OdFichas items={fichas} />}
+      {fichas.length > 0 && <OdFichas items={fichas} festive={festive} />}
 
       {/* Divulgación (editorial en filas) */}
+      {/* guirnalda de pino: una onda de ancho fijo que se repite sin costura */}
+      {festive && articles.length > 0 && (
+        <Box aria-hidden sx={{ height: { xs: 96, md: 120 }, mb: { xs: '-40px', md: '-50px' }, background: 'url(/3d/guirnalda-pino.webp) top center / auto 100% repeat-x' }} />
+      )}
       <OdDivulgacion articles={articles} />
 
       {/* Preguntas frecuentes (ancla #preguntas del masthead) */}

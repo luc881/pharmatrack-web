@@ -25,7 +25,8 @@ const BADGE_VARIANTS = {
   outline: { bgcolor: 'rgba(243,242,242,0.92)', color: 'var(--color-neutral-900)', border: '1px solid var(--color-divider)' },
 };
 
-export function OdCatalogCard({ card, horizontal = false }) {
+// `snow`: nieve acumulada en el borde de arriba de la foto (temporada navideña)
+export function OdCatalogCard({ card, horizontal = false, snow = false }) {
   const { ids, toggle } = useFavorites();
   const isFavorite = card.favKey ? ids.includes(card.favKey) : false;
   // `card.soldOut` es un booleano propio del card (no se deduce de `card.badge`):
@@ -34,7 +35,7 @@ export function OdCatalogCard({ card, horizontal = false }) {
   const soldOut = !!card.soldOut;
 
   const media = (
-    <Box className={horizontal ? undefined : 'od-tilt-lg'} data-fx={horizontal ? undefined : true} sx={{ position: 'relative', flexShrink: 0, width: horizontal ? { xs: 130, sm: 200 } : '100%', aspectRatio: '1 / 1', overflow: 'hidden', bgcolor: 'var(--color-neutral-200)' }}>
+    <Box className={horizontal ? undefined : 'od-tilt-lg'} data-fx={horizontal ? undefined : true} sx={{ position: 'relative', flexShrink: 0, width: horizontal ? { xs: 130, sm: 200 } : '100%', aspectRatio: '1 / 1', bgcolor: 'var(--color-neutral-200)', ...(snow ? { clipPath: 'inset(-24px 0 0 0)' } : { overflow: 'hidden' }) }}>
       <Box sx={{ position: 'absolute', inset: 0, opacity: soldOut ? 0.55 : 1, filter: soldOut ? 'grayscale(1)' : 'none' }}>
         <OdImage src={card.image} alt={card.title} label={card.title} ratio="1 / 1" radius={0} sx={{ width: 1, height: 1 }} />
       </Box>
@@ -57,6 +58,9 @@ export function OdCatalogCard({ card, horizontal = false }) {
           }}
         />
       )}
+
+      {/* sobresale por arriba; por eso con nieve el recorte es clip-path y no overflow */}
+      {snow && <Box aria-hidden sx={{ position: 'absolute', left: '-1%', width: '102%', bottom: '88%', aspectRatio: '6.4 / 1', pointerEvents: 'none', background: 'url(/3d/nieve-borde.webp) center / 100% 100%', filter: 'drop-shadow(0 2px 2px rgba(22,27,25,0.35))' }} />}
 
       {card.badge && (
         <Box sx={{ position: 'absolute', top: 12, left: 12, px: '12px', py: '5px', fontSize: 13, ...BADGE_VARIANTS[card.badgeVariant ?? 'neutral'] }}>

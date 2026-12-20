@@ -48,6 +48,7 @@ const OPEN = 'inset(0px 0px 0px 0px round 0px 0px 0px 0px)';
 // render fijo de la escena cerrada (mismo encuadre que la cámara 3D) y cuánto
 // se oscurece al abrir (lo mismo que el velo de la escena 3D)
 const STILL = '/3d/fichas-escena.webp';
+const STILL_NAVIDAD = '/3d/fichas-navidad.webp';
 const VEIL = 0.62;
 // Libro: cerrado, al centro del arco (que va de 28% a 83% del alto), justo
 // delante del buró, sobre la cubierta y a su escala;
@@ -267,7 +268,7 @@ function Rows({ items }) {
   );
 }
 
-function Ventana({ items }) {
+function Ventana({ items, festive }) {
   const root = useRef(null);
 
   useEffect(() => {
@@ -314,7 +315,7 @@ function Ventana({ items }) {
           '&:not(:has(canvas)) [data-veil]': { display: 'block' },
         }}
       >
-        <OdScene scene="libro" fallbackSrc={STILL} fallbackLabel="" sx={{ ...fill, aspectRatio: 'auto', height: 1, pointerEvents: 'none' }} />
+        <OdScene scene={festive ? 'libroNavidad' : 'libro'} fallbackSrc={festive ? STILL_NAVIDAD : STILL} fallbackLabel="" sx={{ ...fill, aspectRatio: 'auto', height: 1, pointerEvents: 'none' }} />
         <Box data-veil aria-hidden sx={{ ...fill, display: 'none', bgcolor: '#0b0e0d', opacity: VEIL }} />
         <Rows items={items} />
       </Box>
@@ -327,6 +328,6 @@ function Ventana({ items }) {
   );
 }
 
-export function OdFichas({ items }) {
-  return <Ventana items={items} />;
+export function OdFichas({ items, festive }) {
+  return <Ventana items={items} festive={festive} />;
 }

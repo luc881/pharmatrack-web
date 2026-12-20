@@ -1,4 +1,4 @@
-import { addCactusLights } from './cactus-navidad';
+import { makeBow, makeGift, makePine, addLights, addCactusDecor } from './navidad-3d';
 
 // ----------------------------------------------------------------------
 // Constructores de las escenas three.js (modelos de Poliigon reducidos en
@@ -126,7 +126,7 @@ export function buildCactusNavidad(THREE, ctx) {
   const spin = buildCactus(THREE, ctx);
   const group = ctx.scene.children.find((o) => o.isGroup);
   group.scale.setScalar(0.86);
-  const twinkle = addCactusLights(THREE, group);
+  const twinkle = addCactusDecor(THREE, group);
   return (t) => {
     spin();
     twinkle(t);
@@ -252,7 +252,45 @@ const BOOK_DISTANCE_OPEN = 1.1;
 // cuánta luz del HDRI recibe el libro (lo demás, 1): el doble de antes
 const BOOK_LIGHT = 3.6;
 
-export function buildLibro(THREE, { scene, camera, renderer }) {
+// Adornos navideños del cuarto: corona de pino en la pared (en vez del cuadro),
+// series de focos en el canto del buró y en dos repisas del librero, y regalos
+// sobre el buró. Devuelve el paso de animación de las luces.
+function decorateRoom(THREE, scene) {
+  const ring = new THREE.EllipseCurve(0, 0, 0.115, 0.115, Math.PI / 2, Math.PI / 2 + Math.PI * 2).getPoints(48);
+  const circle = new THREE.CatmullRomCurve3(ring.slice(0, -1).map((p) => new THREE.Vector3(p.x, p.y, 0)), true);
+  const balls = [[0.08, 0], [0.17, 1, 0.8], [0.27, 2, 0.8], [0.36, 0, 0.9], [0.64, 1], [0.73, 0, 0.8], [0.83, 2, 0.8], [0.92, 1, 0.9]];
+  const wreath = makePine(THREE, circle, { r: 0.04, needles: 2000, balls, ballSize: 0.014 });
+  const bow = makeBow(THREE);
+  bow.scale.setScalar(0.14);
+  bow.position.set(0, -0.11, 0.045);
+  wreath.add(bow);
+  // a la altura que enseña el arco cerrado de la sección, a la derecha de la lámpara
+  wreath.position.set(0.07, 1.01, 0.11);
+  scene.add(wreath);
+
+  const paper = [[[0.34, 0.26, 0.34], 0xa8231f, 0xe0b04a, -0.19, 0.37, 0.3], [[0.26, 0.4, 0.26], 0x1f5c48, 0xf3eee2, -0.07, 0.33, -0.2]];
+  paper.forEach(([size, color, ribbon, x, z, turn]) => {
+    const gift = makeGift(THREE, size, color, ribbon, 0.28);
+    gift.position.set(x, 0.556, z);
+    gift.rotation.y = turn;
+    scene.add(gift);
+  });
+
+  // cordón colgado en `swags` ondas entre x0 y x1
+  const drape = (x0, x1, y, z, swags) =>
+    Array.from({ length: swags * 12 + 1 }, (_, i) => {
+      const u = (i % 12) / 12;
+      return [x0 + ((x1 - x0) * i) / (swags * 12), y - 0.2 * u * (1 - u), z];
+    });
+  const steps = [
+    addLights(THREE, scene, drape(-0.25, 0.25, 0.535, 0.485, 2), { every: 3, size: 0.32, glowSize: 0.1 }),
+    addLights(THREE, scene, drape(SHELF_X - 0.88, SHELF_X + 0.88, 1.3, 0.45, 4), { every: 3, size: 0.45, glowSize: 0.18 }),
+    addLights(THREE, scene, drape(SHELF_X - 0.88, SHELF_X + 0.88, 0.46, 0.45, 4), { every: 3, size: 0.45, glowSize: 0.18 }),
+  ];
+  return (t) => steps.forEach((step) => step(t));
+}
+
+export function buildLibro(THREE, { scene, camera, renderer }, festive = false) {
   // iluminado solo con el HDRI, como el tocón y la mesa (sin luces propias),
   // a la mitad de intensidad: es un cuarto en penumbra
   lightWithHdri(THREE, scene, renderer);
@@ -324,7 +362,8 @@ export function buildLibro(THREE, { scene, camera, renderer }) {
     });
     // el cuadro viene acostado (la pintura mira a +y): se para contra la
     // pared, centrado sobre el buró, detrás de la lámpara; mide 44 x 55 cm
-    load('cuadro', (painting) => {
+    // en Navidad, ahí va la corona
+    if (!festive) load('cuadro', (painting) => {
       painting.rotation.x = Math.PI / 2;
       painting.scale.setScalar(0.38);
       painting.position.set(0, 1.12, 0.06);
@@ -359,6 +398,7 @@ export function buildLibro(THREE, { scene, camera, renderer }) {
     });
   });
 
+  const decor = festive ? decorateRoom(THREE, scene) : null;
   const pos = new THREE.Vector3();
   const look = new THREE.Vector3();
   const mix = (a, b, t) => a + (b - a) * t;
@@ -367,6 +407,7 @@ export function buildLibro(THREE, { scene, camera, renderer }) {
     const o = libroState.open;
     const e = o * o * (3 - 2 * o);
     const s = time * 0.001;
+    decor?.(time);
 
     // cámara: del buró al librero de al lado
     pos.set(...CAM_BURO.pos.map((v, i) => mix(v, CAM_LIBRERO.pos[i], e)));
@@ -404,5 +445,6 @@ export const SCENES = {
   tocon: { build: buildStump, opts: { fov: 32, position: [0, 0.7, 6.6], lookAt: [0, 0, 0] } },
   // ~12 MB de modelos: se arma solo cuando la sección se acerca (lazy)
   libro: { build: buildLibro, opts: { fov: 30, position: [0, 0, 7], lookAt: [0, 0, 0], lazy: true } },
+  libroNavidad: { build: (THREE, ctx) => buildLibro(THREE, ctx, true), opts: { fov: 30, position: [0, 0, 7], lookAt: [0, 0, 0], lazy: true } },
   mesa: { build: buildMesaAcuario, opts: { fov: 30, position: [0, 1.7, 6.2], lookAt: [0, 0, 0], background: 0x000000 } },
 };
