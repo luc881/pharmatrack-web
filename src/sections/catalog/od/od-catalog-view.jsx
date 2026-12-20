@@ -15,8 +15,8 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { OdPanel } from 'src/layouts/od/od-panel';
 import { OdReveal } from 'src/layouts/od/od-motion';
-import { useNavidad } from 'src/layouts/od/od-navidad';
 import { Display, OdEmpty } from 'src/layouts/od/od-ui';
+import { GIFT_SPACE, useNavidad } from 'src/layouts/od/od-navidad';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -290,9 +290,8 @@ export function OdCatalogView({ items = [], products = [], category = null }) {
   };
   const allCards = [...animalCards, ...productCards];
   const cards = SORTERS[sort] ? [...allCards].sort(SORTERS[sort]) : allCards;
-  // En diciembre los dos recién llegados vienen envueltos: siempre caen en la
-  // primera fila (hay dos columnas o más), así solo ella necesita aire arriba
-  const gifts = navidad && view === 'grid' && sort === 'rel' ? 2 : 0;
+  // en temporada navideña todas las fotos son regalos, menos en la vista de filas
+  const gifts = navidad && view !== 'list';
   const visible = cards.slice(0, shown);
 
   // Sentinela que reemplaza al botón "Cargar más": solo se observa mientras
@@ -374,8 +373,8 @@ export function OdCatalogView({ items = [], products = [], category = null }) {
           )}
         </Box>
 
-        {/* Nopal del destacado "noche" de Instagram (07_Destacados_Instagram):
-            su fondo es noche, igual que la banda, así que se funde sin borde */}
+        {/* Nopal del destacado "noche" de Instagram (07_Destacados_Instagram), sin
+            su recuadro de fondo y con las pencas en el tono de la banda */}
         <Box
           component="img"
           src="/brand/assets/destacados/destacado-noche.svg"
@@ -782,7 +781,7 @@ export function OdCatalogView({ items = [], products = [], category = null }) {
             <>
               <Box
                 sx={{
-                  pt: gifts ? { xs: '64px', md: '92px' } : { xs: view === 'list' ? 2 : 5 },
+                  pt: gifts || view === 'list' ? 2 : 5,
                   display: 'grid',
                   gap: view === 'list' ? 0 : { xs: '32px 14px', md: '44px 28px' },
                   // En móvil siempre dos columnas: con minmax(160px) un teléfono
@@ -791,8 +790,8 @@ export function OdCatalogView({ items = [], products = [], category = null }) {
                 }}
               >
                 {visible.map((card, i) => (
-                  <OdReveal key={card.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0 }}>
-                    <OdCatalogCard card={card} gift={i < gifts ? i : undefined} horizontal={view === 'list'} />
+                  <OdReveal key={card.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0, ...(gifts && GIFT_SPACE) }}>
+                    <OdCatalogCard card={card} gift={gifts ? i : undefined} horizontal={view === 'list'} />
                   </OdReveal>
                 ))}
               </Box>
