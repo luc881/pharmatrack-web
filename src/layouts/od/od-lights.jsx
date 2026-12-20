@@ -36,6 +36,24 @@ const MAX_HEIGHT = 84; // cordón + foco más grande + resplandor
 // posición de cada foco sobre la onda (x en %, y sobre la parábola) y su giro
 const BULBS = [10, 30, 50, 70, 90].map((x, i) => ({ x, y: 4 * SAG * (x / 100) * (1 - x / 100), tilt: [7, -5, 3, -6, 5][i] }));
 
+// Un foco (va con position: absolute; `sx` dice de dónde cuelga). `color`:
+// número cualquiera, se reparte entre los cinco colores.
+export function OdBulb({ color, size, tilt = 0, sx }) {
+  const c = color % COLORS.length;
+  const image = { backgroundImage: BULB_IMAGES[c], backgroundSize: '100% 100%' };
+  return (
+    <Box sx={{ position: 'absolute', width: size, aspectRatio: '24 / 42', transform: `translateX(-50%) rotate(${tilt}deg)`, transformOrigin: '50% 0', ...sx }}>
+      {/* apagado */}
+      <Box sx={{ ...image, position: 'absolute', inset: 0, filter: 'brightness(0.5) saturate(0.8)' }} />
+      {/* encendido: resplandor + foco */}
+      <Box data-lit sx={{ position: 'absolute', inset: 0 }}>
+        <Box sx={{ position: 'absolute', left: '-110%', right: '-110%', top: '-5%', bottom: '-45%', background: `radial-gradient(closest-side, rgba(${COLORS[c][3]},0.6), rgba(${COLORS[c][3]},0.18) 55%, transparent)` }} />
+        <Box sx={{ ...image, position: 'absolute', inset: 0 }} />
+      </Box>
+    </Box>
+  );
+}
+
 // `size`: ancho del foco en px (el alto es 1.75 veces)
 export function OdLights({ size = { xs: 15, md: 20 }, wire = '#24352c', sx }) {
   const ref = useRef(null);
@@ -76,21 +94,9 @@ export function OdLights({ size = { xs: 15, md: 20 }, wire = '#24352c', sx }) {
           <Box component="svg" viewBox="0 0 100 24" preserveAspectRatio="none" sx={{ position: 'absolute', top: 0, left: 0, width: 1, height: 24, overflow: 'visible' }}>
             <path d={`M0 1 Q50 ${2 * SAG + 1} 100 1`} fill="none" stroke={wire} strokeWidth="2" vectorEffect="non-scaling-stroke" />
           </Box>
-          {BULBS.map((b, i) => {
-            const c = (s * BULBS.length + i) % COLORS.length;
-            const image = { backgroundImage: BULB_IMAGES[c], backgroundSize: '100% 100%' };
-            return (
-              <Box key={b.x} sx={{ position: 'absolute', left: `${b.x}%`, top: b.y, width: size, aspectRatio: '24 / 42', transform: `translateX(-50%) rotate(${b.tilt}deg)`, transformOrigin: '50% 0' }}>
-                {/* apagado */}
-                <Box sx={{ ...image, position: 'absolute', inset: 0, filter: 'brightness(0.5) saturate(0.8)' }} />
-                {/* encendido: resplandor + foco */}
-                <Box data-lit sx={{ position: 'absolute', inset: 0 }}>
-                  <Box sx={{ position: 'absolute', left: '-110%', right: '-110%', top: '-5%', bottom: '-45%', background: `radial-gradient(closest-side, rgba(${COLORS[c][3]},0.6), rgba(${COLORS[c][3]},0.18) 55%, transparent)` }} />
-                  <Box sx={{ ...image, position: 'absolute', inset: 0 }} />
-                </Box>
-              </Box>
-            );
-          })}
+          {BULBS.map((b, i) => (
+            <OdBulb key={b.x} color={s * BULBS.length + i} size={size} tilt={b.tilt} sx={{ left: `${b.x}%`, top: b.y }} />
+          ))}
         </Box>
       ))}
     </Box>
