@@ -37,7 +37,7 @@ export function OdCatalogCard({ card, horizontal = false, topper }) {
   const soldOut = !!card.soldOut;
 
   const media = (
-    <Box className={horizontal ? undefined : 'od-tilt-lg'} data-fx={horizontal ? undefined : true} sx={{ position: 'relative', flexShrink: 0, width: horizontal ? { xs: 130, sm: 200 } : '100%', aspectRatio: '1 / 1', bgcolor: 'var(--color-neutral-200)', ...(topper ? { clipPath: 'inset(-100px -14% 0 -14%)' } : { overflow: 'hidden' }) }}>
+    <Box className={horizontal ? undefined : 'od-tilt-lg'} data-fx={horizontal ? undefined : true} sx={{ position: 'relative', flexShrink: 0, width: horizontal ? { xs: 130, sm: 200 } : '100%', aspectRatio: '1 / 1', bgcolor: 'var(--color-neutral-200)', ...(topper ? { clipPath: 'inset(-60% -14% 0 -14%)' } : { overflow: 'hidden' }) }}>
       <Box sx={{ position: 'absolute', inset: 0, opacity: soldOut ? 0.55 : 1, filter: soldOut ? 'grayscale(1)' : 'none' }}>
         <OdImage src={card.image} alt={card.title} label={card.title} ratio="1 / 1" radius={0} sx={{ width: 1, height: 1 }} />
       </Box>

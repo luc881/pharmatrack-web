@@ -132,9 +132,9 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       : []),
   ];
 
-  const [adorno, setAdorno] = useState(1);
-  const [guirnalda, setGuirnalda] = useState(1);
-  const { topper, first, grid } = (festive && ADORNOS[adorno]) || {};
+  const [adorno, setAdorno] = useState(0);
+  const [guirnalda, setGuirnalda] = useState(0);
+  const { topper, grid } = (festive && ADORNOS[adorno]) || {};
 
   const heroRef = useRef(null);
   const grainRef = useRef(null);
@@ -359,7 +359,7 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
           <Box sx={{ display: 'grid', gap: { xs: '32px 14px', md: '44px 28px' }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, ...grid }}>
             {selection.slice(0, 8).map((item, i) => (
               <OdReveal key={item.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0 }}>
-                <OdCatalogCard card={animalToCard(item, newestIds.has(item.key))} topper={first && i > 0 ? undefined : topper} />
+                <OdCatalogCard card={animalToCard(item, newestIds.has(item.key))} topper={topper?.(i)} />
               </OdReveal>
             ))}
           </Box>
