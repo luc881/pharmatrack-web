@@ -1,6 +1,6 @@
 // ----------------------------------------------------------------------
 // Adornos navideños para las escenas 3D (three-scenes.js): serie de focos,
-// estrella, regalos, rama de pino con esferas y moño.
+// estrella y regalos.
 // ----------------------------------------------------------------------
 
 // Recorrido del cordón (8 vueltas) ya pegado a la superficie del modelo. Se
@@ -161,69 +161,4 @@ export function addCactusDecor(THREE, group) {
     // la estrella mira siempre de frente (de canto parecía un palito)
     star.rotation.y = Math.sin(t * 0.0006) * 0.35 - group.rotation.y;
   };
-}
-
-// Rama de pino sobre una curva: agujas (una sola malla instanciada) que salen
-// hacia afuera y hacia adelante, y esferas metálicas repartidas. `r`: grosor.
-export function makePine(THREE, curve, { r = 0.05, needles = 2600, balls = [], ballSize = 0.028 } = {}) {
-  const group = new THREE.Group();
-  const needle = new THREE.ConeGeometry(r * 0.045, r * 1.15, 3);
-  needle.translate(0, r * 0.55, 0);
-  const mesh = new THREE.InstancedMesh(needle, new THREE.MeshStandardMaterial({ roughness: 0.75 }), needles);
-  const dummy = new THREE.Object3D();
-  const up = new THREE.Vector3(0, 1, 0);
-  const color = new THREE.Color();
-  for (let i = 0; i < needles; i += 1) {
-    const u = (i + Math.random()) / needles;
-    const tangent = curve.getTangentAt(u);
-    const out = new THREE.Vector3().randomDirection();
-    out.addScaledVector(tangent, -out.dot(tangent)).normalize();
-    dummy.position.copy(curve.getPointAt(u)).addScaledVector(out, r * 0.25 * Math.random());
-    dummy.quaternion.setFromUnitVectors(up, out.addScaledVector(tangent, 0.4 + Math.random() * 0.7).normalize());
-    dummy.scale.setScalar(0.7 + Math.random() * 0.6);
-    dummy.updateMatrix();
-    mesh.setMatrixAt(i, dummy.matrix);
-    mesh.setColorAt(i, color.setHSL(0.36 + Math.random() * 0.05, 0.42, 0.11 + Math.random() * 0.15));
-  }
-  group.add(mesh);
-
-  const sphere = new THREE.SphereGeometry(ballSize, 24, 16);
-  const paints = [0xb3201c, 0xd6a03c, 0xe9e2d0].map((c, i) => new THREE.MeshStandardMaterial({ color: c, metalness: i === 2 ? 0.2 : 0.65, roughness: 0.22 }));
-  balls.forEach(([u, paint, scale = 1, dx = 0, dy = 0]) => {
-    const ball = new THREE.Mesh(sphere, paints[paint]);
-    ball.position.copy(curve.getPointAt(u)).add(new THREE.Vector3(dx, dy, r * 0.75));
-    ball.scale.setScalar(scale);
-    group.add(ball);
-  });
-  return group;
-}
-
-// Moño de listón: dos lazos, nudo y dos puntas. Mide ~1 de ancho.
-export function makeBow(THREE, color = 0x9c1512) {
-  const bow = new THREE.Group();
-  const satin = new THREE.MeshStandardMaterial({ color, roughness: 0.8, envMapIntensity: 0.6, side: THREE.DoubleSide });
-  // tira plana que sigue una curva, con el ancho en z
-  const strip = (points, width) => {
-    const curve = new THREE.CatmullRomCurve3(points.map(([x, y]) => new THREE.Vector3(x, y, 0)));
-    const geometry = new THREE.PlaneGeometry(1, 1, 40, 1);
-    const pos = geometry.attributes.position;
-    const p = new THREE.Vector3();
-    for (let i = 0; i < pos.count; i += 1) {
-      const u = pos.getX(i) + 0.5;
-      curve.getPointAt(Math.min(1, Math.max(0, u)), p);
-      const pinch = 0.45 + 0.55 * Math.sin(Math.PI * Math.min(1, u * 1.02));
-      pos.setXYZ(i, p.x, p.y + pos.getY(i) * width * 0.8 * pinch, pos.getY(i) * -width * 0.6 * pinch);
-    }
-    geometry.computeVertexNormals();
-    return new THREE.Mesh(geometry, satin);
-  };
-  [1, -1].forEach((s) => {
-    bow.add(strip([[0, 0], [0.2 * s, 0.2], [0.46 * s, 0.22], [0.5 * s, 0.02], [0.28 * s, -0.06], [0, 0]], 0.3));
-    bow.add(strip([[0, 0], [0.1 * s, -0.2], [0.17 * s, -0.42], [0.3 * s, -0.62]], 0.24));
-  });
-  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), satin);
-  knot.scale.set(1, 0.9, 0.8);
-  knot.position.z = 0.06;
-  bow.add(knot);
-  return bow;
 }

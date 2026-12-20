@@ -1,4 +1,4 @@
-import { makeBow, makeGift, makePine, addLights, addCactusDecor } from './navidad-3d';
+import { makeGift, addLights, addCactusDecor } from './navidad-3d';
 
 // ----------------------------------------------------------------------
 // Constructores de las escenas three.js (modelos de Poliigon reducidos en
@@ -256,16 +256,13 @@ const BOOK_LIGHT = 3.6;
 // series de focos en el canto del buró y en dos repisas del librero, y regalos
 // sobre el buró. Devuelve el paso de animación de las luces.
 function decorateRoom(THREE, scene) {
-  const ring = new THREE.EllipseCurve(0, 0, 0.115, 0.115, Math.PI / 2, Math.PI / 2 + Math.PI * 2).getPoints(48);
-  const circle = new THREE.CatmullRomCurve3(ring.slice(0, -1).map((p) => new THREE.Vector3(p.x, p.y, 0)), true);
-  const balls = [[0.08, 0], [0.17, 1, 0.8], [0.27, 2, 0.8], [0.36, 0, 0.9], [0.64, 1], [0.73, 0, 0.8], [0.83, 2, 0.8], [0.92, 1, 0.9]];
-  const wreath = makePine(THREE, circle, { r: 0.04, needles: 2000, balls, ballSize: 0.014 });
-  const bow = makeBow(THREE);
-  bow.scale.setScalar(0.14);
-  bow.position.set(0, -0.11, 0.045);
-  wreath.add(bow);
+  // render de Blender en un plano: la cámara casi no cambia de ángulo. El tono
+  // gris la baja a la penumbra del cuarto
+  const image = new THREE.TextureLoader().load('/3d/pino-corona.webp');
+  image.colorSpace = THREE.SRGBColorSpace;
+  const wreath = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 0.35), new THREE.MeshBasicMaterial({ map: image, color: 0xd0c8bc, transparent: true, toneMapped: false }));
   // a la altura que enseña el arco cerrado de la sección, a la derecha de la lámpara
-  wreath.position.set(0.07, 1.01, 0.11);
+  wreath.position.set(0.06, 0.985, 0.11);
   scene.add(wreath);
 
   const paper = [[[0.34, 0.26, 0.34], 0xa8231f, 0xe0b04a, -0.19, 0.37, 0.3], [[0.26, 0.4, 0.26], 0x1f5c48, 0xf3eee2, -0.07, 0.33, -0.2]];

@@ -38,7 +38,7 @@ const BULBS = [10, 30, 50, 70, 90].map((x, i) => ({ x, y: 4 * SAG * (x / 100) * 
 
 // Un foco (va con position: absolute; `sx` dice de dónde cuelga). `color`:
 // número cualquiera, se reparte entre los cinco colores.
-export function OdBulb({ color, size, tilt = 0, sx }) {
+function OdBulb({ color, size, tilt = 0, sx }) {
   const c = color % COLORS.length;
   const image = { backgroundImage: BULB_IMAGES[c], backgroundSize: '100% 100%' };
   return (

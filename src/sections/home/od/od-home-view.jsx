@@ -35,7 +35,7 @@ import { OdInsumos } from './od-insumos';
 import { useHeroIntro } from './use-hero-intro';
 import { OdDivulgacion } from './od-divulgacion';
 import { usePhotoMotion } from './use-photo-motion';
-import { ADORNOS, AdornoPicker } from './od-disponibles-navidad';
+import { ADORNOS, GUIRNALDAS, NavidadPicker } from './od-navidad';
 import { OdTrustBar, OdHowToBuy, OdCategoryIndex } from './od-home-blocks';
 
 // ----------------------------------------------------------------------
@@ -132,8 +132,9 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       : []),
   ];
 
-  const [adorno, setAdorno] = useState(2); // nieve y hielo
-  const { Topper, Outer, grid } = (festive && ADORNOS[adorno]) || {};
+  const [adorno, setAdorno] = useState(0);
+  const [guirnalda, setGuirnalda] = useState(0);
+  const { topper, first, grid } = (festive && ADORNOS[adorno]) || {};
 
   const heroRef = useRef(null);
   const grainRef = useRef(null);
@@ -171,7 +172,7 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
     <WarmImages>
       <OdSmoothScroll />
 
-      {festive && <AdornoPicker value={adorno} onChange={setAdorno} />}
+      {festive && <NavidadPicker {...{ adorno, setAdorno, guirnalda, setGuirnalda }} />}
 
       {/* Portada estilo Aldena: el video a sangre ocupa la primera pantalla, la
           barra de enlaces y el nombre gigante van encima, y abajo el lema con
@@ -357,9 +358,8 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
           </Box>
           <Box sx={{ display: 'grid', gap: { xs: '32px 14px', md: '44px 28px' }, gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }, ...grid }}>
             {selection.slice(0, 8).map((item, i) => (
-              <OdReveal key={item.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0, position: 'relative' }}>
-                <OdCatalogCard card={animalToCard(item, newestIds.has(item.key))} topper={Topper && <Topper i={i} />} />
-                {Outer && <Outer i={i} />}
+              <OdReveal key={item.key} delay={Math.min(i, 8) * 0.05} sx={{ minWidth: 0 }}>
+                <OdCatalogCard card={animalToCard(item, newestIds.has(item.key))} topper={first && i > 0 ? undefined : topper} />
               </OdReveal>
             ))}
           </Box>
@@ -392,10 +392,7 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       {fichas.length > 0 && <OdFichas items={fichas} festive={festive} />}
 
       {/* Divulgación (editorial en filas) */}
-      {/* guirnalda de pino: una onda de ancho fijo que se repite sin costura */}
-      {festive && articles.length > 0 && (
-        <Box aria-hidden sx={{ height: { xs: 96, md: 120 }, mb: { xs: '-40px', md: '-50px' }, background: 'url(/3d/guirnalda-pino.webp) top center / auto 100% repeat-x' }} />
-      )}
+      {festive && articles.length > 0 && GUIRNALDAS[guirnalda].node}
       <OdDivulgacion articles={articles} />
 
       {/* Preguntas frecuentes (ancla #preguntas del masthead) */}

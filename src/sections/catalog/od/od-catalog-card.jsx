@@ -27,7 +27,7 @@ const BADGE_VARIANTS = {
 
 // `topper`: adorno sobre el borde de arriba de la foto (temporada navideña).
 // Sobresale: por eso con él el recorte es clip-path y no overflow, y la
-// etiqueta y el corazón bajan un poco.
+// etiqueta se va a la esquina de abajo.
 export function OdCatalogCard({ card, horizontal = false, topper }) {
   const { ids, toggle } = useFavorites();
   const isFavorite = card.favKey ? ids.includes(card.favKey) : false;
@@ -37,7 +37,7 @@ export function OdCatalogCard({ card, horizontal = false, topper }) {
   const soldOut = !!card.soldOut;
 
   const media = (
-    <Box className={horizontal ? undefined : 'od-tilt-lg'} data-fx={horizontal ? undefined : true} sx={{ position: 'relative', flexShrink: 0, width: horizontal ? { xs: 130, sm: 200 } : '100%', aspectRatio: '1 / 1', bgcolor: 'var(--color-neutral-200)', ...(topper ? { clipPath: 'inset(-60px -2% 0 -2%)' } : { overflow: 'hidden' }) }}>
+    <Box className={horizontal ? undefined : 'od-tilt-lg'} data-fx={horizontal ? undefined : true} sx={{ position: 'relative', flexShrink: 0, width: horizontal ? { xs: 130, sm: 200 } : '100%', aspectRatio: '1 / 1', bgcolor: 'var(--color-neutral-200)', ...(topper ? { clipPath: 'inset(-100px -14% 0 -14%)' } : { overflow: 'hidden' }) }}>
       <Box sx={{ position: 'absolute', inset: 0, opacity: soldOut ? 0.55 : 1, filter: soldOut ? 'grayscale(1)' : 'none' }}>
         <OdImage src={card.image} alt={card.title} label={card.title} ratio="1 / 1" radius={0} sx={{ width: 1, height: 1 }} />
       </Box>
@@ -64,7 +64,7 @@ export function OdCatalogCard({ card, horizontal = false, topper }) {
       {topper}
 
       {card.badge && (
-        <Box sx={{ position: 'absolute', top: topper ? '20%' : 12, left: 12, px: '12px', py: '5px', fontSize: 13, ...BADGE_VARIANTS[card.badgeVariant ?? 'neutral'] }}>
+        <Box sx={{ position: 'absolute', ...(topper ? { bottom: 12 } : { top: 12 }), left: 12, px: '12px', py: '5px', fontSize: 13, ...BADGE_VARIANTS[card.badgeVariant ?? 'neutral'] }}>
           {card.badge}
         </Box>
       )}
@@ -106,7 +106,7 @@ export function OdCatalogCard({ card, horizontal = false, topper }) {
             // La banda de "Agotado" ocupa la esquina superior derecha y tapa
             // el corazón ahí; en tarjetas agotadas se recorre hacia abajo
             // para quedar debajo de la banda (verificado en vivo).
-            top: soldOut ? 64 : topper ? '18%' : 12,
+            top: soldOut ? 64 : 12,
             right: 12,
             display: 'grid',
             placeItems: 'center',
