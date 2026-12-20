@@ -132,8 +132,8 @@ export function OdHomeView({ species = [], groups = [], products = [], articles 
       : []),
   ];
 
-  const [adorno, setAdorno] = useState(0);
-  const [guirnalda, setGuirnalda] = useState(0);
+  const [adorno, setAdorno] = useState(1);
+  const [guirnalda, setGuirnalda] = useState(1);
   const { topper, first, grid } = (festive && ADORNOS[adorno]) || {};
 
   const heroRef = useRef(null);
