@@ -140,35 +140,32 @@ export default async function Page({ params }) {
     // Si la especie tiene ficha de cuidados, la sección de cuidados sale de ahí
     const sheetRow = sheetForSpecies(await getCareSheets(), item.species.id);
     const guide = sheetRow && (await getCareSheet(sheetRow.slug));
-    const jsonLd = {
+    // Google marca error crítico en un Product sin precio: sin precio (minPrice
+    // null) no se publica el bloque.
+    const jsonLd = item.minPrice != null && {
       '@context': 'https://schema.org',
       '@type': 'Product',
       name: item.title,
       description: item.description ?? `${scientificName(item.species)} en venta en ${CONFIG.appName}.`,
       ...(item.photos.length ? { image: item.photos } : item.taxonPhoto ? { image: [item.taxonPhoto] } : {}),
-      // AggregateOffer exige lowPrice/highPrice: sin ejemplares (minPrice
-      // null) el bloque completo se omite en vez de publicar un dato
-      // estructurado inválido.
-      ...(item.minPrice == null
-        ? {}
-        : {
-            offers: {
-              '@type': 'AggregateOffer',
-              lowPrice: item.minPrice,
-              highPrice: item.maxPrice,
-              priceCurrency: 'MXN',
-              availability: item.count > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-              url: `${CONFIG.siteUrl}/catalogo/${item.slug}`,
-            },
-          }),
+      offers: {
+        ...(item.minPrice === item.maxPrice
+          ? { '@type': 'Offer', price: item.minPrice }
+          : { '@type': 'AggregateOffer', lowPrice: item.minPrice, highPrice: item.maxPrice }),
+        priceCurrency: 'MXN',
+        availability: item.count > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        url: `${CONFIG.siteUrl}/catalogo/${item.slug}/`,
+      },
     };
 
     return (
       <OdLayout buyBar>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-        />
+        {jsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+          />
+        )}
         <OdSpeciesDetailsView
           item={item}
           categoryPath={categoryPath}
