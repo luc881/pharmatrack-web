@@ -13,6 +13,7 @@ import { fCurrency } from 'src/utils/format-number';
 
 import { CONFIG } from 'src/global-config';
 import { OdReveal } from 'src/layouts/od/od-motion';
+import { usePausa, OdPauseNote } from 'src/layouts/od/od-pausa';
 import { OdImage, SciName, Display } from 'src/layouts/od/od-ui';
 import { GIFT_SPACE, useNavidad } from 'src/layouts/od/od-navidad';
 import { NoteBox, LeafDivider, SectionHead, NumberedKicker } from 'src/layouts/od/od-ornaments';
@@ -51,6 +52,9 @@ export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], sh
   // queda ningún ejemplar disponible para cotizar hoy — mismo criterio que
   // el badge "Agotado" de las tarjetas (animalToCard, count === 0).
   const soldOut = count === 0;
+  // En pausa (Ajustes de la tienda) se ve todo, pero no se agrega
+  const pausa = usePausa();
+  const blocked = soldOut || !!pausa;
 
   const rootGroup = categoryPath[0] ?? null;
   const leafGroup = categoryPath[categoryPath.length - 1] ?? null;
@@ -405,7 +409,7 @@ export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], sh
 
           {/* Cantidad + agregar */}
           <Box sx={{ mt: '26px', display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
-            {!soldOut && (
+            {!blocked && (
               <Box sx={{ display: 'inline-flex', alignItems: 'center', border: '1px solid var(--color-divider)', borderRadius: '999px' }}>
                 <Box
                   component="button"
@@ -432,9 +436,9 @@ export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], sh
             <Box
               component="button"
               type="button"
-              onClick={soldOut ? undefined : handleAdd}
-              disabled={soldOut}
-              className={soldOut ? undefined : 'od-fxbtn'}
+              onClick={blocked ? undefined : handleAdd}
+              disabled={blocked}
+              className={blocked ? undefined : 'od-fxbtn'}
               data-fx
               sx={{
                 flex: 1,
@@ -443,16 +447,18 @@ export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], sh
                 px: '32px',
                 border: 0,
                 borderRadius: '999px',
-                cursor: soldOut ? 'not-allowed' : 'pointer',
+                cursor: blocked ? 'not-allowed' : 'pointer',
                 font: 'inherit',
                 fontSize: 14,
-                bgcolor: soldOut ? 'var(--od-disabled-bg)' : 'var(--color-neutral-900)',
-                color: soldOut ? 'var(--od-disabled-text)' : 'var(--color-neutral-100)',
+                bgcolor: blocked ? 'var(--od-disabled-bg)' : 'var(--color-neutral-900)',
+                color: blocked ? 'var(--od-disabled-text)' : 'var(--color-neutral-100)',
               }}
             >
-              {soldOut ? 'Avísame' : added ? 'Agregado' : 'Agregar a cotización'}
+              {pausa ? 'Pedidos en pausa' : soldOut ? 'Avísame' : added ? 'Agregado' : 'Agregar a cotización'}
             </Box>
           </Box>
+
+          <OdPauseNote sx={{ mt: '16px' }} />
 
           {!shippingEnabled && (
             <Box sx={{ mt: '14px', fontSize: 13, color: 'var(--color-neutral-600)' }}>
@@ -733,23 +739,23 @@ export function OdSpeciesDetailsView({ item, categoryPath = [], related = [], sh
         <Box
           component="button"
           type="button"
-          onClick={soldOut ? undefined : handleAdd}
-          disabled={soldOut}
-          className={soldOut ? undefined : 'od-fxbtn'}
+          onClick={blocked ? undefined : handleAdd}
+          disabled={blocked}
+          className={blocked ? undefined : 'od-fxbtn'}
           data-fx
           sx={{
             height: 48,
             px: '26px',
             border: 0,
-            cursor: soldOut ? 'not-allowed' : 'pointer',
+            cursor: blocked ? 'not-allowed' : 'pointer',
             font: 'inherit',
             fontSize: 13,
-            color: soldOut ? 'var(--od-disabled-text)' : 'var(--color-neutral-100)',
-            bgcolor: soldOut ? 'var(--od-disabled-bg)' : added ? 'var(--color-accent-700)' : 'var(--color-neutral-900)',
+            color: blocked ? 'var(--od-disabled-text)' : 'var(--color-neutral-100)',
+            bgcolor: blocked ? 'var(--od-disabled-bg)' : added ? 'var(--color-accent-700)' : 'var(--color-neutral-900)',
             transition: 'background 300ms',
           }}
         >
-          {soldOut ? 'Avísame' : added ? 'Agregado' : 'Añadir'}
+          {pausa ? (pausa.short ? `Volvemos el ${pausa.short}` : 'En pausa') : soldOut ? 'Avísame' : added ? 'Agregado' : 'Añadir'}
         </Box>
       </Box>
       </Portal>

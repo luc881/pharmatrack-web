@@ -16,6 +16,7 @@ import { RouterLink } from 'src/routes/components';
 import { fCurrency } from 'src/utils/format-number';
 
 import { cdnImage } from 'src/lib/cdn-image';
+import { usePausa } from 'src/layouts/od/od-pausa';
 import { Pill, Display, OdEmpty } from 'src/layouts/od/od-ui';
 
 import { Iconify } from 'src/components/iconify';
@@ -176,6 +177,7 @@ function StepIndicator({ step, onGo, payOnline }) {
 export function OdCartView() {
   const { items, count, total, setQty, remove, clear, replaceAll } = useCart();
   const { status } = useSession();
+  const pausa = usePausa();
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -422,7 +424,13 @@ export function OdCartView() {
                       <strong>Solo entrega en persona en CDMX.</strong> Por ahora no hacemos envíos a domicilio.
                     </Alert>
                   )}
-                  <Button className="od-fxbtn" data-fx fullWidth variant="contained" onClick={() => setStep(1)}
+                  {pausa && (
+                    <Alert severity="info" icon={false} sx={{ mt: 2, py: 0.5, typography: 'caption' }}>
+                      <strong>{pausa.message}.</strong>{' '}
+                      {pausa.until ? `Volvemos a recibir pedidos el ${pausa.until}.` : 'Por ahora no recibimos pedidos.'} Tu cotización se queda guardada aquí.
+                    </Alert>
+                  )}
+                  <Button className="od-fxbtn" data-fx fullWidth variant="contained" disabled={!!pausa} onClick={() => setStep(1)}
                     sx={{ mt: 3, borderRadius: '999px', py: 1.25, bgcolor: 'var(--color-neutral-900)', '&:hover': { bgcolor: 'var(--color-neutral-900)' }, transition: 'transform 600ms var(--od-ease)' }}>
                     Continuar
                   </Button>

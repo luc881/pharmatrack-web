@@ -101,6 +101,7 @@ const SITE_DEFAULTS = {
   shipping_enabled: true,
   checkout_mode: 'whatsapp',
   promo_codes_enabled: false,
+  orders_paused: false,
   media: SITE_MEDIA_DEFAULTS,
   // cinta de novedades: mismo default que el API (por si no responde)
   ticker: ['Entrega en persona en CDMX', 'Coordinamos por WhatsApp', 'Apartas con el 50%'],

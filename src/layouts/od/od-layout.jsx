@@ -12,6 +12,7 @@ import { OdGarland } from './od-navidad';
 import { OdSideArt } from './od-contours';
 import { OdDivider3d } from './od-divider-3d';
 import { OdScrollSeal } from './od-scroll-seal';
+import { OdPausePopup, OdPauseBanner } from './od-pausa';
 
 // ----------------------------------------------------------------------
 // Shell del rediseño editorial. Envuelve cada pantalla nueva con la barra
@@ -41,6 +42,7 @@ export async function OdLayout({ children, homeMasthead = false, divider3d = tru
     <Box sx={{ bgcolor: 'var(--color-bg)', color: 'var(--color-text)', overflowX: 'clip', pb: { xs: buyBar ? '140px' : '66px', md: 0 } }}>
       {/* La barra flotante arranca oculta y aparece al bajar en todas las vistas.
           El pb del contenedor reserva 66px abajo en móvil por la barra de pestañas. */}
+      <OdPauseBanner />
       <OdHeader revealOnScroll />
       {!homeMasthead && <OdTopbar />}
       {!homeMasthead && <OdGarland size={{ xs: 11, md: 15 }} space={26} {...lights} />}
@@ -52,6 +54,7 @@ export async function OdLayout({ children, homeMasthead = false, divider3d = tru
       <OdGarland />
       <OdFooter />
       <OdTabBar />
+      <OdPausePopup />
       <OdScrollSeal />
       <CloseCursor />
       <OdCursor />
